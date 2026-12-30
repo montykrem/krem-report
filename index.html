@@ -390,9 +390,8 @@
 
     function downloadICS(fight) {
       const cleanDate = (fight.date || "20270201").replace(/-/g, "");
-      const startDT = `${cleanDate}T200000Z`;
-      const endDT = `${cleanDate}T230000Z`;
-      const title = `${fight.fighter_a?.name || "TBD"} vs ${fight.fighter_b?.name || "TBD"}`;
+      const startDT = `${cleanDate}T000000Z`;
+      const title = fight.headline;
       const desc = [
         `Weight Class: ${fight.weight_class || "Boxing"}`,
         `Fight time: ${fight.fight_time || "TBA"}`,
@@ -407,8 +406,7 @@
         "BEGIN:VEVENT",
         `UID:${fight.fight_id || cleanDate}@kremreport`,
         `DTSTAMP:${startDT}`,
-        `DTSTART:${startDT}`,
-        `DTEND:${endDT}`,
+        `DTSTART;VALUE=DATE:${cleanDate}`,
         `SUMMARY:${title}`,
         `LOCATION:${fight.venue || ""}`,
         `DESCRIPTION:${desc}`,
@@ -503,14 +501,16 @@
       document.getElementById("corner-b-nick").textContent = b.nickname ? `"${b.nickname}"` : "";
 
       const statDefs = [
-        ["RECORD", a.record, b.record],
+        ["WINS", a.wins, b.wins],
+        ["LOSSES", a.losses, b.losses],
+        ["DRAWS", a.draws, b.draws],
         ["KO %", koPct(a), koPct(b)],
         ["AGE", a.age, b.age],
         ["HEIGHT", a.height, b.height],
         ["REACH", a.reach, b.reach],
         ["STANCE", a.stance, b.stance],
         ["HOMETOWN", a.hometown, b.hometown],
-        ["WEIGHT", fight.weight_class, fight.weight_class],
+        ["WEIGHT", a.weight, b.weight],
         ["BELTS", a.belts, b.belts]
       ];
 
@@ -536,11 +536,11 @@
     function renderWire() {
       const editionFights = getEditionFights();
       const featured = editionFights.find(f => f.fight_id === state.selectedFightId);
-      const nowPrefix = "2026-12";
+      const soon = new Date(Date.now() + 31 * 864e5).toISOString().slice(0, 10);
 
       const filtered = editionFights.filter(f => {
         if (state.filter === "title") return Boolean(f.is_title_fight);
-        if (state.filter === "month") return String(f.date || "").startsWith(nowPrefix) || String(f.date || "").startsWith("2027-01");
+        if (state.filter === "month") return String(f.date || "") <= soon;
         return true;
       });
 
@@ -554,9 +554,10 @@
         const a = fight.fighter_a || {};
         const b = fight.fighter_b || {};
         const isSelected = featured && fight.fight_id === featured.fight_id;
+        const isEvent = fight.kind === "event";
         return `
           <article
-            onclick="selectBout('${fight.fight_id}')"
+            ${isEvent ? "" : `onclick="selectBout('${fight.fight_id}')"`}
             class="bout-card ${isSelected ? "is-selected" : ""} bg-inkcard border border-hairline p-5 cursor-pointer flex flex-col justify-between gap-4"
           >
             <div>
@@ -582,9 +583,9 @@
                 ${fight.headline || "Upcoming Bout"}
               </h3>
 
-              <div class="bg-[#121110] border border-hairline py-2 px-3 text-center font-tape uppercase tracking-[0.15em] text-sm text-newsprint">
+              ${isEvent ? "" : `<div class="bg-[#121110] border border-hairline py-2 px-3 text-center font-tape uppercase tracking-[0.15em] text-sm text-newsprint">
                 ${a.name || "TBD"} <span class="text-sepia mx-1.5">VS</span> ${b.name || "TBD"}
-              </div>
+              </div>`}
             </div>
 
             <div class="pt-2 border-t border-hairline flex items-center justify-between gap-2">
@@ -597,7 +598,7 @@
                 >
                   Remind Me (.ics)
                 </button>
-                <span class="font-tape uppercase tracking-[0.12em] text-xs text-newsprint">READ TAPE →</span>
+                ${isEvent ? "" : `<span class="font-tape uppercase tracking-[0.12em] text-xs text-newsprint">READ TAPE →</span>`}
               </div>
             </div>
           </article>
