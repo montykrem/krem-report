@@ -1,4 +1,73 @@
 {
-  "last_updated": "2026-12-30T05:12:49.899518+00:00",
-  "fights": []
+  "last_updated": "2026-12-30T05:35:35.056141+00:00",
+  "fights": [
+    {
+      "fight_id": "global-2027-01-30-bb59431cb796",
+      "zone": "global",
+      "country": "UK",
+      "date": "2027-01-30",
+      "fight_time": "Check Broadcast Listings (PT / ET / GMT)",
+      "venue": "Confirmed Venue TBA",
+      "broadcast": "TBA",
+      "weight_class": "Heavyweight",
+      "is_title_fight": true,
+      "priority": 90,
+      "headline": "Daniel Dubois vs Joseph Parker Leads A Busy January 2027 Boxing Schedule",
+      "summary": "Daniel Dubois defends his WBO heavyweight title against Joseph Parker on January 30 at Co-op Live in Manchester. A week earlier, Janibek Alimkhanuly meets Jacob Daniel Dubois vs Joseph Parker Leads A Busy January 2027 Boxing Schedule @ Boxing News 24",
+      "fighter_a": {
+        "name": "Daniel Dubois",
+        "nickname": "",
+        "record": "",
+        "age": "",
+        "height": "",
+        "reach": "",
+        "stance": "",
+        "hometown": ""
+      },
+      "fighter_b": {
+        "name": "Joseph Parker",
+        "nickname": "",
+        "record": "",
+        "age": "",
+        "height": "",
+        "reach": "",
+        "stance": "",
+        "hometown": ""
+      }
+    },
+    {
+      "fight_id": "global-2027-03-06-929e6f1d22a2",
+      "zone": "global",
+      "country": "UK",
+      "date": "2027-03-06",
+      "fight_time": "Check Broadcast Listings (PT / ET / GMT)",
+      "venue": "Manchester Arena",
+      "broadcast": "DAZN PPV / DAZN",
+      "weight_class": "Championship / Feature",
+      "is_title_fight": false,
+      "priority": 70,
+      "headline": "Chris Eubank Jr vs Kell Brook official for March 6th on DAZN",
+      "summary": "Boxxer announced today that retired British rivals Chris Eubank Jr and Kell Brook will meet atop a March 6th DAZN PPV at Manchester Arena. For all the hysterics surrounding Eubank’s (35-4, 25 KO) “dangerous” weight cut against Conor Benn, this is exponentially more amoral and unethical. The 40-year-old Brook (40-3, 28 KO) peaked at 147 […]",
+      "fighter_a": {
+        "name": "Chris Eubank Jr",
+        "nickname": "",
+        "record": "",
+        "age": "",
+        "height": "",
+        "reach": "",
+        "stance": "",
+        "hometown": ""
+      },
+      "fighter_b": {
+        "name": "Kell Brook",
+        "nickname": "",
+        "record": "",
+        "age": "",
+        "height": "",
+        "reach": "",
+        "stance": "",
+        "hometown": ""
+      }
+    }
+  ]
 }
