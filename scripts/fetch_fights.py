@@ -641,8 +641,52 @@ def block_for(lines, names):
                     break
                 block.append(nxt)
             if find_start(" ".join(block), datetime.date.today()):
-                return " ".join(block)
+                return "\n".join(block)
     return ""
+
+
+VENUE_RE = re.compile(
+    r"\b((?:[A-Z][\w'’&.\-]*[ ]){0,5}?(?:Arena|Stadium|Dome|Garden|Forum|Center|Centre|Theater|Theatre|Casino|"
+    r"Coliseum|Auditorium|Hall|Co-op Live|Pavilion|Resort)(?:[ ](?:at[ ])?[A-Z][\w'’\-]*){0,2})")
+
+# USA Boxing's sanctioned event list: PAL, Golden Gloves, club shows
+USAB_URL = ("https://usaboxing.webpoint.us/wp15/Events2/Events-wp.php?FRM=Y&RF=CH"
+            "&evtc_CategoryGroup=Sanctioned+Event&Rows=24&CurrPage={}")
+SOCAL = VALLEY + LA_AREA + ("oxnard", "ventura", "simi valley", "santa clarita", "palmdale", "lancaster",
+                            "anaheim", "riverside", "san bernardino", "ontario", "san diego")
+MAJOR = re.compile(r"\bPAL\b|golden gloves|silver gloves|championship|regional|junior olympic", re.I)
+DATE_LINE = re.compile(r"^(\d{1,2}/\d{1,2}/\d{4}).*\(([^()]+),\s*CA\)\s*$", re.I)
+
+
+def scrape_amateur(today):
+    if not allowed(USAB_URL.format(1)):
+        print("[SKIP] robots.txt does not allow the USA Boxing list")
+        return []
+    events = {}
+    for page in range(1, 13):
+        lines = page_lines(fetch_feed_bytes(USAB_URL.format(page)).decode("utf-8", "ignore"))
+        for i, line in enumerate(lines):
+            m = DATE_LINE.match(line)
+            if not m or i == 0:
+                continue
+            city, name = m.group(2).strip().lower(), lines[i - 1]
+            date = datetime.datetime.strptime(m.group(1), "%m/%d/%Y").date()
+            near = city in VALLEY or city in LA_AREA
+            if date < today or not (near or (city in SOCAL and MAJOR.search(name))):
+                continue
+            host = lines[i + 1] if i + 1 < len(lines) and lines[i + 1].startswith("Hosted by") else ""
+            clock = re.search(r"\((\d{1,2}):(\d\d):\d\d ([AP]M)", line)
+            key = matchup_hash(name, city)
+            events[key] = {
+                "fight_id": f"sfv-am-{date.isoformat()}-{key}", "kind": "event", "zone": "sfv",
+                "country": "SAN FERNANDO VALLEY" if city in VALLEY else "SOCAL",
+                "date": date.isoformat(), "venue": f"{city.title()}, CA",
+                "fight_time": f"{clock[1]}:{clock[2]} {clock[3]} PT" if clock and clock[1] != "12" else "TBA",
+                "broadcast": "In person", "weight_class": "Amateur", "is_title_fight": False,
+                "headline": name, "summary": host,
+            }
+    print(f"[INFO] USA Boxing local events: {len(events)}")
+    return list(events.values())
 
 
 def check_schedules(fights):
@@ -660,16 +704,19 @@ def check_schedules(fights):
             continue
         names = [fight[c]["name"].replace(" Jr", "").split()[-1].lower() for c in ("fighter_a", "fighter_b")]
         day = datetime.date.fromisoformat(fight["date"])
-        found = []
+        found, venues = [], []
         for url, lines in pages:
             block = block_for(lines, names)
             if not block:
                 continue
             start = find_start(block, day)
+            venues += [v.strip() for v in VENUE_RE.findall(block)[:1]]
             found.append(start.astimezone(ZoneInfo(ZONES["PT"])))
             print(f"[TIME] {fight['headline']}: {found[-1]:%b %d %H:%M} PT from {url}")
             if fight.get("broadcast", "TBA") == "TBA":
                 fight["broadcast"] = extract_broadcast(block)
+        if venues and fight.get("venue", "").endswith("TBA"):
+            fight["venue"] = max(venues, key=venues.count)
         if found:  # most common wins; ties go to the earliest listed source
             best = max(found, key=found.count)
             note = f"{found.count(best)} of {len(found)} sources agree" if len(found) > 1 else "1 source"
@@ -725,6 +772,14 @@ def main():
         print(f"[WARN] CSAC schedule failed: {exc}")
         local, local_ok = [], False
 
+    try:
+        amateur = scrape_amateur(today)
+    except Exception as exc:
+        print(f"[WARN] USA Boxing list failed: {exc}")
+        amateur = []
+    if not amateur:  # keep last good list
+        amateur = [f for f in previous if f.get("weight_class") == "Amateur" and f.get("date", "") >= today.isoformat()]
+
     def upcoming(f):
         return f.get("date", "") >= today.isoformat()
 
@@ -741,11 +796,11 @@ def main():
         add_time_and_network(f, articles)
     check_schedules(list(merged.values()))
     if not local_ok:
-        local = [f for f in previous if upcoming(f) and f.get("kind") == "event"]
+        local = [f for f in previous if upcoming(f) and f.get("kind") == "event" and f.get("weight_class") != "Amateur"]
     if not feeds_ok and not local_ok:
         print("[GUARD] All sources failed; keeping existing file.")
         return
-    fights = sorted([*merged.values(), *local], key=lambda f: f["date"])
+    fights = sorted([*merged.values(), *local, *amateur], key=lambda f: f["date"])
     apply_overrides(fights)
     with open(DATA_PATH, "w", encoding="utf-8") as out:
         json.dump({"last_updated": datetime.datetime.now(datetime.timezone.utc).isoformat(),
