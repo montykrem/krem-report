@@ -1,11 +1,12 @@
 {
-  "last_updated": "2026-12-30T05:35:35.056141+00:00",
+  "last_updated": "2026-12-30T05:52:17.293335+00:00",
   "fights": [
     {
       "fight_id": "global-2027-01-30-bb59431cb796",
       "zone": "global",
       "country": "UK",
       "date": "2027-01-30",
+      "date_display": "Jan 30, 2027",
       "fight_time": "Check Broadcast Listings (PT / ET / GMT)",
       "venue": "Confirmed Venue TBA",
       "broadcast": "TBA",
@@ -40,6 +41,7 @@
       "zone": "global",
       "country": "UK",
       "date": "2027-03-06",
+      "date_display": "Mar 06, 2027",
       "fight_time": "Check Broadcast Listings (PT / ET / GMT)",
       "venue": "Manchester Arena",
       "broadcast": "DAZN PPV / DAZN",
