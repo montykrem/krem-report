@@ -481,6 +481,7 @@
       document.getElementById("dossier-content").classList.toggle("hidden", !fight);
       document.getElementById("featured-ics-btn").classList.toggle("hidden", !fight);
       if (!fight) {
+        document.getElementById("featured-badge").textContent = state.edition === "sfv" ? "818 SFV MAIN EVENT" : "GLOBAL MAIN EVENT";
         document.getElementById("featured-weight").textContent = "";
         document.getElementById("featured-region").textContent = "";
         return;
@@ -508,7 +509,7 @@
         ["AGE", a.age, b.age],
         ["HEIGHT", a.height, b.height],
         ["REACH", a.reach, b.reach],
-        ["STANCE", a.stance, b.stance],
+        
         ["HOMETOWN", a.hometown, b.hometown],
         ["WEIGHT", a.weight, b.weight],
         ["BELTS", a.belts, b.belts]
