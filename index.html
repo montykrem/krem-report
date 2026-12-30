@@ -354,83 +354,11 @@
   </div>
 
   <script>
-    const FALLBACK_DATA = {
-  last_updated: "1976-01-01T20:00:00Z",
-  fights: [
-    {
-      fight_id: "glb-2099-01-01-balboa-creed",
-      zone: "global",
-      country: "USA",
-      date: "2099-01-01",
-      fight_time: "6:00 PM PT / 9:00 PM ET / 2:00 AM GMT",
-      venue: "Philadelphia Spectrum, Philadelphia, PA",
-      broadcast: "Closed-Circuit TV (Wire Backup Mode)",
-      weight_class: "Heavyweight",
-      is_title_fight: true,
-      priority: 100,
-      headline: "WIRE STANDBY: Million-to-One Shot as Southpaw Club Fighter Balboa Challenges Undisputed Champ Creed",
-      fighter_a: {
-        name: "Rocky Balboa",
-        nickname: "The Italian Stallion",
-        record: "44-20-1 (38 KOs)",
-        age: "30",
-        height: "5'10\"",
-        reach: "72\"",
-        stance: "Southpaw",
-        hometown: "Philadelphia, PA"
-      },
-      fighter_b: {
-        name: "Apollo Creed",
-        nickname: "The Master of Disaster",
-        record: "46-0-0 (46 KOs)",
-        age: "33",
-        height: "6'2\"",
-        reach: "76\"",
-        stance: "Orthodox",
-        hometown: "Los Angeles, CA"
-      }
-    },
-    {
-      fight_id: "sfv-2099-01-01-larusso-lawrence",
-      zone: "sfv",
-      country: "818 SFV",
-      date: "2099-01-01",
-      fight_time: "8:18 PM PT",
-      venue: "Reseda Armory, San Fernando Valley, CA",
-      broadcast: "KREM Ringside Local Feed",
-      weight_class: "Catchweight (168 lbs)",
-      is_title_fight: true,
-      priority: 95,
-      headline: "818 GRUDGE MATCH: Reseda's Own Johnny Lawrence Collides With West Valley Rival Daniel LaRusso",
-      fighter_a: {
-        name: "Johnny Lawrence",
-        nickname: "Cobra Kai",
-        record: "19-1-0 (14 KOs)",
-        age: "29",
-        height: "6'0\"",
-        reach: "73\"",
-        stance: "Orthodox",
-        hometown: "Encino, CA"
-      },
-      fighter_b: {
-        name: "Daniel LaRusso",
-        nickname: "The Reseda Kid",
-        record: "14-0-0 (8 KOs)",
-        age: "28",
-        height: "5'9\"",
-        reach: "70\"",
-        stance: "Southpaw",
-        hometown: "Reseda, CA"
-      }
-    }
-  ]
-};
-
     let state = {
       edition: "global",
       filter: "all",
-      fights: FALLBACK_DATA.fights,
-      lastUpdated: FALLBACK_DATA.last_updated,
+      fights: [],
+      lastUpdated: null,
       selectedFightId: null
     };
 
@@ -458,17 +386,6 @@
         minute: "2-digit",
         timeZoneName: "short"
       }).toUpperCase();
-    }
-
-    function pickFeaturedBout(list) {
-      if (!list.length) return null;
-      return [...list].sort((a, b) => {
-        const titleDiff = (b.is_title_fight ? 1 : 0) - (a.is_title_fight ? 1 : 0);
-        if (titleDiff !== 0) return titleDiff;
-        const prioDiff = (b.priority || 0) - (a.priority || 0);
-        if (prioDiff !== 0) return prioDiff;
-        return String(a.date).localeCompare(String(b.date));
-      })[0];
     }
 
     function downloadICS(fight) {
@@ -553,10 +470,23 @@
         .sort((a, b) => String(a.date).localeCompare(String(b.date)));
     }
 
+    function koPct(f) {
+      if (f.ko_pct) return String(f.ko_pct).replace(/%?$/, "%");
+      const m = String(f.record || "").match(/^(\d+).*?\((\d+)\s*KO/i);
+      return m && +m[1] ? Math.round(100 * m[2] / m[1]) + "%" : "";
+    }
+
     function renderFeatured() {
       const editionFights = getEditionFights();
-      const fight = editionFights.find(f => f.fight_id === state.selectedFightId) || pickFeaturedBout(editionFights);
-      if (!fight) return;
+      const fight = editionFights.find(f => f.fight_id === state.selectedFightId);
+      document.getElementById("dossier-empty").classList.toggle("hidden", !!fight);
+      document.getElementById("dossier-content").classList.toggle("hidden", !fight);
+      document.getElementById("featured-ics-btn").classList.toggle("hidden", !fight);
+      if (!fight) {
+        document.getElementById("featured-weight").textContent = "";
+        document.getElementById("featured-region").textContent = "";
+        return;
+      }
 
       const isSFV = state.edition === "sfv";
       document.getElementById("featured-badge").textContent = isSFV ? "818 SFV MAIN EVENT" : "GLOBAL MAIN EVENT";
@@ -574,11 +504,14 @@
 
       const statDefs = [
         ["RECORD", a.record, b.record],
+        ["KO %", koPct(a), koPct(b)],
         ["AGE", a.age, b.age],
         ["HEIGHT", a.height, b.height],
         ["REACH", a.reach, b.reach],
         ["STANCE", a.stance, b.stance],
-        ["HOMETOWN", a.hometown, b.hometown]
+        ["HOMETOWN", a.hometown, b.hometown],
+        ["WEIGHT", fight.weight_class, fight.weight_class],
+        ["BELTS", a.belts, b.belts]
       ];
 
       const tbody = document.getElementById("tape-rows");
@@ -602,7 +535,7 @@
 
     function renderWire() {
       const editionFights = getEditionFights();
-      const featured = editionFights.find(f => f.fight_id === state.selectedFightId) || pickFeaturedBout(editionFights);
+      const featured = editionFights.find(f => f.fight_id === state.selectedFightId);
       const nowPrefix = "2026-12";
 
       const filtered = editionFights.filter(f => {
@@ -689,9 +622,7 @@
                 if (res.ok) {
           const json = await res.json();
           if (Array.isArray(json.fights) && json.fights.length > 0) {
-            const byId = new Map(FALLBACK_DATA.fights.map(f => [f.fight_id, f]));
-            json.fights.forEach(f => byId.set(f.fight_id, f));
-            state.fights = Array.from(byId.values());
+            state.fights = json.fights;
             state.lastUpdated = json.last_updated || state.lastUpdated;
             renderAll();
           }
@@ -821,4 +752,3 @@
 </script>
 
 </body>
-</html>
