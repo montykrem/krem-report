@@ -216,7 +216,83 @@
         <span id="last-wire-update">LAST WIRE UPDATE: SYNCING...</span>
       </div>
     </header>
+<!-- FEATURED MAIN EVENT / TALE OF THE TAPE -->
+    <section id="featured-section" class="mb-10">
+      <div class="bg-inkcard border-2 border-hairline p-4 sm:p-7" style="border-color: var(--accent-border);">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-hairline">
+          <div class="flex items-center gap-2.5">
+            <span
+              id="featured-badge"
+              class="font-tape uppercase tracking-[0.16em] text-xs px-2.5 py-1 text-white font-semibold"
+              style="background-color: var(--accent);"
+            >
+              FIGHT DOSSIER
+            </span>
+            <span id="featured-weight" class="font-tape uppercase tracking-[0.14em] text-xs text-sepia">
+              TALE OF THE TAPE
+            </span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="featured-region" class="font-tape uppercase tracking-[0.14em] text-xs text-sepia"></span>
+            <button id="featured-ics-btn" type="button" class="ics-btn cursor-pointer hidden">
+              Remind Me (.ics)
+            </button>
+          </div>
+        </div>
 
+        <!-- Empty State (shown until a bout is selected) -->
+        <div id="dossier-empty" class="py-8 px-4 text-center border border-dashed border-hairline bg-[#121110]">
+          <p class="font-headline font-bold italic text-2xl sm:text-3xl text-newsprint mb-2">
+            Select a Bout Below to Open Tale of the Tape
+          </p>
+          <p class="text-sm text-sepia max-w-xl mx-auto">
+            Click any card in the schedule wire and hit <span class="font-tape uppercase tracking-[0.12em] text-newsprint">READ TAPE →</span> to load Red Corner vs. Blue Corner stats, titles at stake, fight time, network, and date.
+          </p>
+        </div>
+
+        <!-- Populated Dossier (shown once a bout is clicked) -->
+        <div id="dossier-content" class="hidden">
+          <h2 id="featured-headline" class="font-headline font-bold italic text-2xl sm:text-4xl text-newsprint leading-tight mb-2"></h2>
+          <p id="featured-matchup" class="font-tape uppercase tracking-[0.18em] text-base sm:text-xl text-sepia mb-5"></p>
+
+          <!-- Tale of the Tape Grid -->
+          <div class="overflow-x-auto mb-5">
+            <table class="w-full tape-table border-collapse text-sm">
+              <thead>
+                <tr class="font-tape uppercase tracking-[0.14em] text-xs border-b-2 border-hairline">
+                  <th class="py-2.5 px-2 text-left text-[#E05A57] w-[38%]">
+                    <div id="corner-a-name" class="text-sm sm:text-base font-bold text-newsprint">Red Corner</div>
+                    <div id="corner-a-nick" class="text-[11px] text-[#E05A57] italic font-body normal-case"></div>
+                  </th>
+                  <th class="py-2.5 px-2 text-center text-sepia w-[24%]">TALE OF THE TAPE</th>
+                  <th class="py-2.5 px-2 text-right text-[#6B93E8] w-[38%]">
+                    <div id="corner-b-name" class="text-sm sm:text-base font-bold text-newsprint">Blue Corner</div>
+                    <div id="corner-b-nick" class="text-[11px] text-[#6B93E8] italic font-body normal-case"></div>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="tape-rows" class="font-tape tracking-wide text-xs sm:text-sm"></tbody>
+            </table>
+          </div>
+
+          <!-- Clean 3-Row Logistics Box -->
+          <div class="bg-[#121110] border border-hairline divide-y divide-hairline text-sm">
+            <div class="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+              <span class="font-tape uppercase tracking-[0.15em] text-sepia min-w-[105px]">Fight time:</span>
+              <span id="meta-time" class="text-newsprint font-medium"></span>
+            </div>
+            <div class="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+              <span class="font-tape uppercase tracking-[0.15em] text-sepia min-w-[105px]">Network:</span>
+              <span id="meta-network" class="text-newsprint font-medium"></span>
+            </div>
+            <div class="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+              <span class="font-tape uppercase tracking-[0.15em] text-sepia min-w-[105px]">Date:</span>
+              <span id="meta-date" class="text-newsprint font-medium"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
     
     <!-- ACTIVE EDITION WIRE -->
     <section id="wire-section" class="mb-12">
