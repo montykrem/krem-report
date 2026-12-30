@@ -1,6 +1,111 @@
 {
-  "last_updated": "2026-12-30T05:52:17.293335+00:00",
+  "last_updated": "2026-12-30T06:09:48.354367+00:00",
   "fights": [
+    {
+      "fight_id": "global-2026-12-31-021ebeec4e98",
+      "zone": "global",
+      "country": "GLOBAL",
+      "date": "2026-12-31",
+      "date_display": "Dec 31, 2026",
+      "fight_time": "Check Broadcast Listings (PT / ET / GMT)",
+      "venue": "Confirmed Venue TBA",
+      "broadcast": "TBA",
+      "weight_class": "Championship / Feature",
+      "is_title_fight": false,
+      "priority": 70,
+      "headline": "Kazuto Ioka vs Reymart Gaballo: Prediction and fight card for December 31",
+      "summary": "Joshua Franco vs Kaz Ioka | Source: Lastwordonsports.com - T J Rives",
+      "fighter_a": {
+        "name": "Kazuto Ioka",
+        "nickname": "",
+        "record": "",
+        "age": "",
+        "height": "",
+        "reach": "",
+        "stance": "",
+        "hometown": ""
+      },
+      "fighter_b": {
+        "name": "Reymart Gaballo: Prediction and fight card",
+        "nickname": "",
+        "record": "",
+        "age": "",
+        "height": "",
+        "reach": "",
+        "stance": "",
+        "hometown": ""
+      }
+    },
+    {
+      "fight_id": "global-2027-01-02-5c863c096bae",
+      "zone": "global",
+      "country": "GLOBAL",
+      "date": "2027-01-02",
+      "date_display": "Jan 02, 2027",
+      "fight_time": "Check Broadcast Listings (PT / ET / GMT)",
+      "venue": "Confirmed Venue TBA",
+      "broadcast": "TBA",
+      "weight_class": "Championship / Feature",
+      "is_title_fight": false,
+      "priority": 70,
+      "headline": "Wynn Records Network Drops Mayweather vs Matty Floyd After Being Named in $100 Million CSI Lawsuit",
+      "summary": "Floyd Mayweather’s January 2 exhibition against Matty Floyd in Bangkok has lost its streaming home, days after the company was added to a lawsuit seeking more than $100 million. There is no replacement. Read the full story at BoxingInsider.com",
+      "fighter_a": {
+        "name": "Wynn Records Network Drops Mayweather",
+        "nickname": "",
+        "record": "",
+        "age": "",
+        "height": "",
+        "reach": "",
+        "stance": "",
+        "hometown": ""
+      },
+      "fighter_b": {
+        "name": "Matty Floyd After Being Named",
+        "nickname": "",
+        "record": "",
+        "age": "",
+        "height": "",
+        "reach": "",
+        "stance": "",
+        "hometown": ""
+      }
+    },
+    {
+      "fight_id": "global-2027-01-02-cab56a107ab3",
+      "zone": "global",
+      "country": "GLOBAL",
+      "date": "2027-01-02",
+      "date_display": "Jan 02, 2027",
+      "fight_time": "Check Broadcast Listings (PT / ET / GMT)",
+      "venue": "Confirmed Venue TBA",
+      "broadcast": "TBA",
+      "weight_class": "Championship / Feature",
+      "is_title_fight": false,
+      "priority": 70,
+      "headline": "Floyd Mayweather vs Matty Floyd: Prediction and fight card for January 2",
+      "summary": "Floyd Mayweather vs Matty Floyd | Source: Lastwordonsports.com - Ricky Carroll",
+      "fighter_a": {
+        "name": "Floyd Mayweather",
+        "nickname": "",
+        "record": "",
+        "age": "",
+        "height": "",
+        "reach": "",
+        "stance": "",
+        "hometown": ""
+      },
+      "fighter_b": {
+        "name": "Matty Floyd: Prediction and fight card",
+        "nickname": "",
+        "record": "",
+        "age": "",
+        "height": "",
+        "reach": "",
+        "stance": "",
+        "hometown": ""
+      }
+    },
     {
       "fight_id": "global-2027-01-30-bb59431cb796",
       "zone": "global",
