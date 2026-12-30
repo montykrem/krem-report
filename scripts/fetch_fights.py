@@ -44,6 +44,8 @@ REJECT_TITLE_KEYWORDS = (
     "mailbag",
     "died",
     "live blog",
+    "prediction",
+    "cancelled",
     "round-by-round",
 )
 
