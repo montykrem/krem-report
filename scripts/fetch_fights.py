@@ -9,6 +9,7 @@ import json
 import os
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import urllib.robotparser
@@ -620,7 +621,10 @@ def allowed(url):
     rules = urllib.robotparser.RobotFileParser()
     try:
         rules.parse(fetch_feed_bytes(f"{parts.scheme}://{parts.netloc}/robots.txt").decode("utf-8", "ignore").splitlines())
-    except Exception:
+    except urllib.error.HTTPError as exc:
+        return exc.code == 404
+    except Exception as exc:
+        print(f"[WARN] robots.txt unreadable for {parts.netloc}: {exc}")
         return False
     return rules.can_fetch("*", url)
 
@@ -665,6 +669,13 @@ def scrape_amateur(today):
     events = {}
     for page in range(1, 13):
         lines = page_lines(fetch_feed_bytes(USAB_URL.format(page)).decode("utf-8", "ignore"))
+        joined = []
+        for text in lines:
+            if joined and re.match(r"\([^()]+,\s*[A-Z]{2}\)$", text, re.I) and re.match(r"\d{1,2}/\d{1,2}/\d{4}", joined[-1]):
+                joined[-1] += " " + text
+            else:
+                joined.append(text)
+        lines = joined
         for i, line in enumerate(lines):
             m = DATE_LINE.match(line)
             if not m or i == 0:
