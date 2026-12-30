@@ -11,6 +11,7 @@ import re
 import time
 import urllib.parse
 import urllib.request
+import urllib.robotparser
 from zoneinfo import ZoneInfo
 from email.utils import parsedate_to_datetime
 
@@ -570,24 +571,109 @@ def scrape_local(today):
 
 ZONES = {"PT": "America/Los_Angeles", "ET": "America/New_York", "GMT": "Etc/UTC",
          "BST": "Europe/London", "UK": "Europe/London", "JST": "Asia/Tokyo"}
-TIME_RE = re.compile(r"\b(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?\s*\(?(PT|ET|GMT|BST|JST|UK)\b", re.I)
+TIME_RE = re.compile(r"\b(\d{1,2})(?::(\d{2}))?\s*(?:([ap])\.?m\.?)?\s*\(?(PT|PST|PDT|ET|EST|EDT|GMT|BST|JST|UK)\b", re.I)
+# pages that list start times; add or remove freely
+SCHEDULE_URLS = [
+    "https://www.boxingscene.com/schedule/dazn",
+    "https://www.boxingnews24.com/boxing-schedule/",
+    "https://fightnights.com/schedules/dazn",
+    "https://fightersweekly.com/fight-schedule/boxing/",
+    "https://boxingnext.com/fights/",
+]
+
+
+def find_start(text, day):
+    """First usable start time in the text, as an aware datetime."""
+    for m in TIME_RE.finditer(text):
+        hour, minute, half, zone = int(m.group(1)), m.group(2), m.group(3), m.group(4).upper()
+        if not (minute or half) or hour > 23:
+            continue
+        if half and hour <= 12:
+            hour = hour % 12 + (12 if half.lower() == "p" else 0)
+        zone = {"PST": "PT", "PDT": "PT", "EST": "ET", "EDT": "ET"}.get(zone, zone)
+        start = datetime.datetime(day.year, day.month, day.day, hour, int(minute or 0),
+                                  tzinfo=ZoneInfo(ZONES[zone]))
+        # a US date listed with a UK small-hours time means the next UK morning
+        if zone in ("UK", "GMT", "BST") and hour < 6:
+            start += datetime.timedelta(days=1)
+        return start
+    return None
+
+
+def show_time(start, day, note):
+    out = []
+    for label in ("PT", "ET", "UK"):
+        local = start.astimezone(ZoneInfo(ZONES[label]))
+        other = f" ({local:%a})" if local.date() != day else ""
+        out.append(f"{local.strftime('%I:%M %p').lstrip('0')} {label}{other}")
+    return f"{' / '.join(out)} ({note})"
 
 
 def format_time(text, day):
-    """First stated start time -> Pacific, Eastern and UK."""
-    m = TIME_RE.search(text)
-    if not m:
-        return ""
-    hour = int(m.group(1)) % 12 + (12 if m.group(3).lower() == "p" else 0)
-    start = datetime.datetime(day.year, day.month, day.day, hour, int(m.group(2) or 0),
-                              tzinfo=ZoneInfo(ZONES[m.group(4).upper()]))
-    out = []
-    for label, zone in (("PT", "PT"), ("ET", "ET"), ("UK", "UK")):
-        local = start.astimezone(ZoneInfo(ZONES[zone]))
-        other = f" ({local:%a})" if local.date() != day else ""
-        out.append(f"{local.strftime('%I:%M %p').lstrip('0')} {label}{other}")
-    kind = "ring walks" if re.search(r"ring ?walk", text[max(0, m.start() - 120):m.end() + 40], re.I) else "card time"
-    return f"{' / '.join(out)} ({kind}, reported)"
+    start = find_start(text, day)
+    return show_time(start, day, "reported") if start else ""
+
+
+def allowed(url):
+    """Respect each site's robots.txt."""
+    parts = urllib.parse.urlsplit(url)
+    rules = urllib.robotparser.RobotFileParser()
+    try:
+        rules.parse(fetch_feed_bytes(f"{parts.scheme}://{parts.netloc}/robots.txt").decode("utf-8", "ignore").splitlines())
+    except Exception:
+        return False
+    return rules.can_fetch("*", url)
+
+
+def page_lines(raw):
+    raw = re.sub(r"(?is)<(script|style|nav|footer)\b.*?</\1>", " ", raw)
+    raw = re.sub(r"(?i)</?(h[1-6]|p|div|li|tr|br|article|section)\b[^>]*>", "\n", raw)
+    return [t for t in (strip_html(x) for x in raw.split("\n")) if t]
+
+
+def block_for(lines, names):
+    """The lines belonging to one bout: from its title to the next matchup."""
+    for i, line in enumerate(lines):
+        if re.search(r"\bvs?\b\.?", line) and all(n in line.lower() for n in names):
+            block = [line]
+            for nxt in lines[i + 1:i + 12]:
+                if re.search(r"\s(?:vs?\.?)\s", nxt) and not any(n in nxt.lower() for n in names):
+                    break
+                block.append(nxt)
+            if find_start(" ".join(block), datetime.date.today()):
+                return " ".join(block)
+    return ""
+
+
+def check_schedules(fights):
+    pages = []
+    for url in SCHEDULE_URLS:
+        if not allowed(url):
+            print(f"[SKIP] robots.txt does not allow {url}")
+            continue
+        try:
+            pages.append((url, page_lines(fetch_feed_bytes(url).decode("utf-8", "ignore"))))
+        except Exception as exc:
+            print(f"[WARN] Schedule page failed {url}: {exc}")
+    for fight in fights:
+        if fight.get("kind") == "event":
+            continue
+        names = [fight[c]["name"].replace(" Jr", "").split()[-1].lower() for c in ("fighter_a", "fighter_b")]
+        day = datetime.date.fromisoformat(fight["date"])
+        found = []
+        for url, lines in pages:
+            block = block_for(lines, names)
+            if not block:
+                continue
+            start = find_start(block, day)
+            found.append(start.astimezone(ZoneInfo(ZONES["PT"])))
+            print(f"[TIME] {fight['headline']}: {found[-1]:%b %d %H:%M} PT from {url}")
+            if fight.get("broadcast", "TBA") == "TBA":
+                fight["broadcast"] = extract_broadcast(block)
+        if found:  # most common wins; ties go to the earliest listed source
+            best = max(found, key=found.count)
+            note = f"{found.count(best)} of {len(found)} sources agree" if len(found) > 1 else "1 source"
+            fight["fight_time"] = show_time(best, day, note)
 
 
 def add_time_and_network(fight, articles):
@@ -653,6 +739,7 @@ def main():
         merged[f["fight_id"]] = f
     for f in merged.values():
         add_time_and_network(f, articles)
+    check_schedules(list(merged.values()))
     if not local_ok:
         local = [f for f in previous if upcoming(f) and f.get("kind") == "event"]
     if not feeds_ok and not local_ok:
