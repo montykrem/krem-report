@@ -764,5 +764,53 @@
     renderAll();
     loadRemoteData();
   </script>
+  <!-- Floating / Masthead "GET THE APP" Button + iOS/Android Installer Modal -->
+<button id="krem-install-btn" onclick="openKremInstall()" style="display:none; position:fixed; bottom:18px; right:18px; z-index:9999; background:#C83E3B; color:#E8E2D5; border:2px solid #E8E2D5; padding:10px 16px; font-family:'Oswald',sans-serif; font-weight:700; letter-spacing:1px; font-size:13px; text-transform:uppercase; box-shadow:0 4px 14px rgba(0,0,0,0.7); cursor:pointer;">
+  📲 GET THE APP
+</button>
+
+<div id="krem-ios-modal" onclick="if(event.target===this)this.style.display='none'" style="display:none; position:fixed; inset:0; z-index:10000; background:rgba(0,0,0,0.82); align-items:flex-end; justify-content:center; padding:16px;">
+  <div style="background:#1A1917; color:#E8E2D5; border:2px solid #C83E3B; max-width:400px; width:100%; padding:20px; font-family:'Lora',serif; position:relative; margin-bottom:12px;">
+    <button onclick="document.getElementById('krem-ios-modal').style.display='none'" style="position:absolute; top:10px; right:12px; background:none; border:none; color:#9C9488; font-size:20px; cursor:pointer;">✕</button>
+    <div style="font-family:'Oswald',sans-serif; color:#C83E3B; font-size:12px; letter-spacing:1.5px; text-transform:uppercase;">RINGSIDE MOBILE EDITION</div>
+    <h3 style="font-family:'Playfair Display',serif; font-size:22px; margin:4px 0 10px;">Install The Krem Report</h3>
+    <p style="font-size:14px; line-height:1.5; color:#D6CFC2; margin:0 0 12px;">Get instant full-screen fight cards on your iPhone with zero App Store download:</p>
+    <ol style="font-size:14px; line-height:1.7; padding-left:20px; margin:0 0 12px; color:#E8E2D5;">
+      <li>Tap Safari's <strong>Share</strong> button <strong>[↑]</strong> at the bottom of your screen.</li>
+      <li>Scroll down and tap <strong>"Add to Home Screen"</strong>.</li>
+    </ol>
+    <div style="text-align:center; font-family:'Oswald',sans-serif; font-size:12px; color:#9C9488; letter-spacing:1px;">↓ TAP SHARE ICON BELOW ↓</div>
+  </div>
+</div>
+
+<script>
+  let deferredInstallPrompt = null;
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  const installBtn = document.getElementById('krem-install-btn');
+
+  // Show button on mobile browsers if not already installed as an app
+  if (!isStandalone && (isIOS || /Android/i.test(navigator.userAgent))) {
+    installBtn.style.display = 'block';
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (!isStandalone) installBtn.style.display = 'block';
+  });
+
+  async function openKremInstall() {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') installBtn.style.display = 'none';
+      deferredInstallPrompt = null;
+    } else {
+      document.getElementById('krem-ios-modal').style.display = 'flex';
+    }
+  }
+</script>
+
 </body>
 </html>
