@@ -11,6 +11,7 @@ import re
 import time
 import urllib.parse
 import urllib.request
+from zoneinfo import ZoneInfo
 from email.utils import parsedate_to_datetime
 
 import feedparser
@@ -149,6 +150,7 @@ BROADCAST_PATTERNS = [
     ("Sky Sports", r"\bsky\s+sports\b"),
     ("Paramount+", r"\bparamount\+"),
     ("Triller TV", r"\btriller\s+tv\b"),
+    ("TNT Sports", r"\btnt\b"),
 ]
 
 WEIGHT_CLASSES = [
@@ -426,22 +428,29 @@ def plain(v):
     v = re.sub(r"\{\{(?:convert|cvt)\|([\d.]+)\|(?:ft|foot)\|([\d.]+)\|in[^}]*\}\}", r"\1'\2" + '"', v)
     v = re.sub(r"\{\{(?:convert|cvt)\|([\d.]+)\|(in|cm|m)\b[^}]*\}\}", r"\1 \2", v)
     v = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", v)
-    v = re.sub(r"\{\{[^{}]*\}\}", "", v)
-    return strip_html(v).strip(" ,*'")
+    v = re.sub(r"\{\{\s*(?:nowrap|small)\s*\|([^{}]*)\}\}", r"\1", v, flags=re.I)
+    v = re.sub(r"\{\{\s*(?:plainlist|flatlist|ubl|unbulleted list|hlist)\s*\|", "\n*", v, flags=re.I)
+    v = re.sub(r"<br\s*/?>|\|", "\n*", v)
+    v = re.sub(r"\{\{[^{}]*\}\}", "", v).replace("{{", "").replace("}}", "")
+    items = [strip_html(i).strip(" ,*") for i in re.split(r"[\n*]+", v)]
+    return " / ".join(i for i in items if i)
 
 
 def parse_boxer(title, wikitext, today):
     if not re.search(r"\{\{\s*infobox boxer", wikitext, re.I):
         return None
-    box = dict(re.findall(r"^\s*\|[ \t]*(\w+)[ \t]*=[ \t]*(.*)$", wikitext, re.M))
+    box = dict(reversed(re.findall(r"^[ \t]*\|[ \t]*(\w+)[ \t]*=(.*?)(?=^[ \t]*\|[ \t]*\w+[ \t]*=|^\}\}|\Z)", wikitext, re.M | re.S)))
     f = empty_fighter(re.sub(r"\s*\(.*\)$", "", title))
     for ours, theirs in (("height", "height"), ("reach", "reach"), ("stance", "style"), ("nickname", "nickname"),
                          ("weight", "weight"), ("wins", "wins"), ("losses", "losses"), ("draws", "draws"), ("kos", "KO")):
         f[ours] = plain(box.get(theirs, ""))
+    stance = re.match(r"(orthodox|southpaw|switch)", f["stance"], re.I)
+    f["stance"] = stance.group(1).title() if stance else ""
     born = re.search(r"birth date[^}]*?\|(\d{4})\|(\d{1,2})\|(\d{1,2})", box.get("birth_date", ""), re.I)
     if born:
         y, m, d = map(int, born.groups())
         f["age"] = str(today.year - y - ((today.month, today.day) < (m, d)))
+    f["nickname"] = f["nickname"].split(" / ")[0].strip("\"“”' ")
     if f["wins"]:
         kos = f" ({f['kos']} KOs)" if f["kos"] else ""
         f["record"] = f"{f['wins']}-{f['losses'] or 0}-{f['draws'] or 0}{kos}"
@@ -486,7 +495,7 @@ def find_boxer(chunk, from_end, today):
     return None
 
 
-def scrape_bouts(today):
+def scrape_bouts(today, articles):
     bouts, ok = {}, False
     for url in RSS_URLS:
         try:
@@ -498,6 +507,8 @@ def scrape_bouts(today):
         for entry in entries:
             title = strip_html(entry.get("title", ""))
             summary = strip_html(entry.get("summary", ""))
+            body = " ".join(c.get("value", "") for c in entry.get("content", []))
+            articles.append((title, entry.get("link", ""), strip_html(f"{title}. {summary}. {body}")))
             if any(bad in title.lower() for bad in REJECT_TITLE_KEYWORDS):
                 continue
             parts = re.split(r"\s+(?:vs?\.?|versus)\s+", title, maxsplit=1)
@@ -557,10 +568,71 @@ def scrape_local(today):
     return events, bool(rows)
 
 
+ZONES = {"PT": "America/Los_Angeles", "ET": "America/New_York", "GMT": "Etc/UTC",
+         "BST": "Europe/London", "UK": "Europe/London", "JST": "Asia/Tokyo"}
+TIME_RE = re.compile(r"\b(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?\s*\(?(PT|ET|GMT|BST|JST|UK)\b", re.I)
+
+
+def format_time(text, day):
+    """First stated start time -> Pacific, Eastern and UK."""
+    m = TIME_RE.search(text)
+    if not m:
+        return ""
+    hour = int(m.group(1)) % 12 + (12 if m.group(3).lower() == "p" else 0)
+    start = datetime.datetime(day.year, day.month, day.day, hour, int(m.group(2) or 0),
+                              tzinfo=ZoneInfo(ZONES[m.group(4).upper()]))
+    out = []
+    for label, zone in (("PT", "PT"), ("ET", "ET"), ("UK", "UK")):
+        local = start.astimezone(ZoneInfo(ZONES[zone]))
+        other = f" ({local:%a})" if local.date() != day else ""
+        out.append(f"{local.strftime('%I:%M %p').lstrip('0')} {label}{other}")
+    kind = "ring walks" if re.search(r"ring ?walk", text[max(0, m.start() - 120):m.end() + 40], re.I) else "card time"
+    return f"{' / '.join(out)} ({kind}, reported)"
+
+
+def add_time_and_network(fight, articles):
+    """Read every article about this bout, not only the one that announced it."""
+    names = [fight[c]["name"].replace(" Jr", "").split()[-1].lower() for c in ("fighter_a", "fighter_b")]
+    day = datetime.date.fromisoformat(fight["date"])
+    related = [a for a in articles if all(n in a[2].lower() for n in names)]
+    related.sort(key=lambda a: not re.search(r"start time|how to watch|ring ?walk", a[0], re.I))
+    for title, link, text in related[:5]:
+        if link and "news.google.com" not in link:
+            try:
+                page = fetch_feed_bytes(link).decode("utf-8", "ignore")
+                paras = [strip_html(x) for x in re.findall(r"<p[\s>].*?</p>", page, re.S)]
+                text += " " + " ".join(x for x in paras if any(n in x.lower() for n in names)
+                                       or re.search(r"ring ?walk|main card", x, re.I))
+            except Exception as exc:
+                print(f"[WARN] Article fetch failed {link}: {exc}")
+        if fight.get("broadcast", "TBA") == "TBA":
+            fight["broadcast"] = extract_broadcast(text)
+        if fight.get("fight_time", "TBA") == "TBA":
+            fight["fight_time"] = format_time(text, day) or "TBA"
+
+
+def apply_overrides(fights):
+    """Optional data/overrides.json: {"Surname vs Surname": {"fight_time": "...", "broadcast": "..."}}"""
+    try:
+        with open(os.path.join("data", "overrides.json"), encoding="utf-8") as src:
+            overrides = json.load(src)
+    except FileNotFoundError:
+        return
+    except ValueError as exc:
+        print(f"[WARN] overrides.json is not valid JSON: {exc}")
+        return
+    for key, values in overrides.items():
+        names = re.split(r"\s+vs\.?\s+", key.lower())
+        for fight in fights:
+            if all(n in fight.get("headline", "").lower() for n in names):
+                fight.update(values)
+
+
 def main():
     today = datetime.date.today()
     previous = load_existing_fights()
-    bouts, feeds_ok = scrape_bouts(today)
+    articles = []
+    bouts, feeds_ok = scrape_bouts(today, articles)
     try:
         local, local_ok = scrape_local(today)
     except Exception as exc:
@@ -572,14 +644,22 @@ def main():
 
     # keep earlier verified bouts that have aged out of the feeds
     merged = {f["fight_id"]: f for f in previous
-              if upcoming(f) and f.get("zone") == "global" and "wins" in f.get("fighter_a", {})}
-    merged.update({f["fight_id"]: f for f in bouts})
+              if upcoming(f) and f.get("zone") == "global" and "wins" in f.get("fighter_a", {}) and not any("{{" in str(v) for c in ("fighter_a", "fighter_b") for v in f[c].values())}
+    for f in bouts:  # keep a time or network found on an earlier run
+        old = merged.get(f["fight_id"], {})
+        for field in ("fight_time", "broadcast", "venue"):
+            if f[field] in ("TBA", "Confirmed Venue TBA") and old.get(field):
+                f[field] = old[field]
+        merged[f["fight_id"]] = f
+    for f in merged.values():
+        add_time_and_network(f, articles)
     if not local_ok:
         local = [f for f in previous if upcoming(f) and f.get("kind") == "event"]
     if not feeds_ok and not local_ok:
         print("[GUARD] All sources failed; keeping existing file.")
         return
     fights = sorted([*merged.values(), *local], key=lambda f: f["date"])
+    apply_overrides(fights)
     with open(DATA_PATH, "w", encoding="utf-8") as out:
         json.dump({"last_updated": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                    "fights": fights}, out, indent=2, ensure_ascii=False)
