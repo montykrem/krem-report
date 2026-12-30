@@ -23,10 +23,12 @@ CHROME_USER_AGENT = (
 RSS_URLS = [
     "https://www.badlefthook.com/rss/index.xml",
     "https://www.boxingnews24.com/feed/",
-    "https://www.boxingscene.com/rss.xml",
+    "https://www.boxingscene.com/feed",
+    "https://www.fightnews.com/feed",
+    "https://www.boxinginsider.com/feed/",
+    "https://bigfightweekend.com/feed/",
     "https://www.espn.com/espn/rss/boxing/news",
     "https://ringmagazine.com/en/feed",
-    "https://ringtv.com/feed/",
 ]
 
 REJECT_TITLE_KEYWORDS = (
@@ -53,7 +55,28 @@ ANNOUNCEMENT_KEYWORDS = (
     "signed",
 )
 
-SFV_KEYWORDS = (
+SFV_GYMS = (
+    "tengoose",
+    "ten goose",
+    "defiant mma",
+    "matador training",
+    "wildcard",
+    "wild card",
+    "westside boxing",
+    "churchill boxing",
+    "fortune gym",
+    "brickhouse boxing",
+    "boxing works",
+    "city of angels boxing",
+    "janjira",
+    "kaiju mma",
+    "systems training center",
+    "eastside boxing",
+    "lincoln park boxing",
+    "panther martial arts",
+)
+
+SFV_KEYWORDS = SFV_GYMS + (
     "van nuys",
     "reseda",
     "burbank",
@@ -95,7 +118,7 @@ SFV_KEYWORDS = (
     "bare knuckle",
 )
 
-COUNTRY_PATTERNS = [
+COUNTRY_MAP = [
     ("SAUDI ARABIA", r"\b(?:saudi arabia|riyadh|jeddah)\b"),
     ("JAPAN", r"\b(?:japan|tokyo|yokohama|osaka|saitama)\b"),
     ("IRELAND", r"\b(?:ireland|dublin|belfast|cork)\b"),
@@ -228,7 +251,6 @@ def resolve_year(month_num: int, pub_date: datetime.date, today: datetime.date, 
 def extract_fight_date(text: str, pub_date: datetime.date, today: datetime.date, has_announcement_cue: bool):
     month_names = "|".join(sorted(MONTHS.keys(), key=len, reverse=True))
 
-    # 1. Exact month + day (+ optional year)
     exact_pattern = re.compile(
         rf"\b({month_names})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?(?:,?\s+(\d{{4}}))?\b",
         re.IGNORECASE,
@@ -254,7 +276,6 @@ def extract_fight_date(text: str, pub_date: datetime.date, today: datetime.date,
     if candidates:
         return min(candidates, key=lambda pair: pair[0])
 
-    # 2. Fallback for clearly announced matchups missing an exact day
     if has_announcement_cue:
         month_only = re.search(
             rf"\b(?:in\s+)?({month_names})\.?(?:\s+(\d{{4}}))?\b",
@@ -338,7 +359,7 @@ def extract_weight_class(text: str) -> str:
 def extract_venue(text: str) -> str:
     m = re.search(
         r"\b(?:at|from)\s+([A-Z][A-Za-z0-9'’.\-]*(?:\s+[A-Z][A-Za-z0-9'’.\-]*){0,4}"
-        r"\s+(?:Arena|Stadium|Center|Centre|Garden|Hall|Ballroom|Casino|Resort|Club|Pavilion|Theater|Theatre))\b",
+        r"\s+(?:Arena|Stadium|Center|Centre|Garden|Hall|Ballroom|Casino|Resort|Club|Pavilion|Theater|Theatre|Gym))\b",
         text,
     )
     return m.group(1).strip() if m else "Confirmed Venue TBA"
@@ -348,7 +369,7 @@ def classify_zone_and_country(text: str):
     low = text.lower()
     if any(kw in low for kw in SFV_KEYWORDS):
         return "sfv", "818 / SOCAL"
-    for label, pat in COUNTRY_PATTERNS:
+    for label, pat in COUNTRY_MAP:
         if re.search(pat, text, re.IGNORECASE):
             return "global", label
     return "global", "GLOBAL"
