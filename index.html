@@ -577,7 +577,7 @@
               </div>
 
               <div class="font-tape uppercase tracking-[0.14em] text-xs text-[#E05A57] mb-1">
-                ${formatDisplayDate(fight.date)}
+                ${formatDisplayDate(fight.date)}${isEvent && fight.fight_time !== "TBA" ? " at " + fight.fight_time : ""}
               </div>
 
               <h3 class="font-headline font-bold italic text-xl text-newsprint leading-snug mb-3">
