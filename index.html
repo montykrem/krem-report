@@ -680,10 +680,12 @@
     async function loadRemoteData() {
       try {
         const res = await fetch("data/fights.json", { cache: "no-store" });
-        if (res.ok) {
+                if (res.ok) {
           const json = await res.json();
           if (Array.isArray(json.fights) && json.fights.length > 0) {
-            state.fights = json.fights;
+            const byId = new Map(FALLBACK_DATA.fights.map(f => [f.fight_id, f]));
+            json.fights.forEach(f => byId.set(f.fight_id, f));
+            state.fights = Array.from(byId.values());
             state.lastUpdated = json.last_updated || state.lastUpdated;
             renderAll();
           }
