@@ -95,7 +95,7 @@ SFV_KEYWORDS = (
     "bare knuckle",
 )
 
-COUNTRY_MAP = [
+COUNTRY_PATTERNS = [
     ("SAUDI ARABIA", r"\b(?:saudi arabia|riyadh|jeddah)\b"),
     ("JAPAN", r"\b(?:japan|tokyo|yokohama|osaka|saitama)\b"),
     ("IRELAND", r"\b(?:ireland|dublin|belfast|cork)\b"),
