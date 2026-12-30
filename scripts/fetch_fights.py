@@ -24,6 +24,9 @@ RSS_URLS = [
     "https://www.badlefthook.com/rss/index.xml",
     "https://www.boxingnews24.com/feed/",
     "https://www.boxingscene.com/rss.xml",
+    "https://www.espn.com/espn/rss/boxing/news",
+    "https://ringmagazine.com/en/feed",
+    "https://ringtv.com/feed/",
 ]
 
 REJECT_TITLE_KEYWORDS = (
@@ -42,7 +45,15 @@ REJECT_TITLE_KEYWORDS = (
     "round-by-round",
 )
 
-SFV_SOCAL_KEYWORDS = (
+ANNOUNCEMENT_KEYWORDS = (
+    "official",
+    "set for",
+    "announced",
+    "headed to",
+    "signed",
+)
+
+SFV_KEYWORDS = (
     "van nuys",
     "reseda",
     "burbank",
@@ -53,10 +64,15 @@ SFV_SOCAL_KEYWORDS = (
     "san fernando valley",
     "818",
     "socal",
+    "golden boy",
+    "thompson boxing",
+    "hollywood fight nights",
+    "360 promotions",
     "los angeles",
     "inglewood",
     "kia forum",
     "crypto.com arena",
+    "commerce",
     "commerce casino",
     "montebello",
     "quiet cannon",
@@ -67,16 +83,31 @@ SFV_SOCAL_KEYWORDS = (
     "dignity health",
     "anaheim",
     "pomona",
+    "burbank marriot",
+    "burbank marriott",
+    "toyota arena",
+    "youtube theater",
+    "pickwick gardens",
+    "boyle heights",
+    "butterfly brawl",
+    "bash boxing",
+    "toro promotions",
+    "bare knuckle",
 )
 
-COUNTRY_PATTERNS = [
+COUNTRY_MAP = [
     ("SAUDI ARABIA", r"\b(?:saudi arabia|riyadh|jeddah)\b"),
     ("JAPAN", r"\b(?:japan|tokyo|yokohama|osaka|saitama)\b"),
     ("IRELAND", r"\b(?:ireland|dublin|belfast|cork)\b"),
     ("UK", r"\b(?:uk|united kingdom|england|london|manchester|glasgow|sheffield|cardiff)\b"),
     ("MEXICO", r"\b(?:mexico|guadalajara|monterrey|tijuana|cdmx)\b"),
     ("BRAZIL", r"\b(?:brazil|sao paulo|rio de janeiro)\b"),
-    ("USA", r"\b(?:usa|united states|las vegas|new york|madison square garden|mgm grand|texas|arlington)\b"),
+    (
+        "USA",
+        r"\b(?:usa|united states|vegas|las vegas|new york|madison square garden|"
+        r"barclays|miami|texas|dallas|houston|san antonio|phoenix|glendale|"
+        r"atlantic city|philadelphia|chicago|boston|mgm grand|arlington)\b",
+    ),
 ]
 
 BROADCAST_PATTERNS = [
@@ -148,7 +179,7 @@ def strip_html(raw: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def fetch_feed_bytes(url: str, timeout: int = 20) -> bytes:
+def fetch_feed_bytes(url: str, timeout: int = 18) -> bytes:
     req = urllib.request.Request(
         url,
         headers={
@@ -179,40 +210,76 @@ def parse_publish_date(entry) -> datetime.date:
     return datetime.date.today()
 
 
-def extract_fight_date(text: str, pub_date: datetime.date, today: datetime.date):
+def resolve_year(month_num: int, pub_date: datetime.date, today: datetime.date, explicit_year=None) -> int:
+    if explicit_year:
+        return explicit_year
+    year = pub_date.year
+    if pub_date.month >= 10 and month_num <= 8:
+        year = pub_date.year + 1
+    try:
+        candidate = datetime.date(year, month_num, 1)
+        if candidate < datetime.date(today.year, today.month, 1) and (today - candidate).days > 180:
+            year += 1
+    except ValueError:
+        pass
+    return year
+
+
+def extract_fight_date(text: str, pub_date: datetime.date, today: datetime.date, has_announcement_cue: bool):
     month_names = "|".join(sorted(MONTHS.keys(), key=len, reverse=True))
-    pattern = re.compile(
+
+    # 1. Exact month + day (+ optional year)
+    exact_pattern = re.compile(
         rf"\b({month_names})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?(?:,?\s+(\d{{4}}))?\b",
         re.IGNORECASE,
     )
     candidates = []
-    for m in pattern.finditer(text):
+    for m in exact_pattern.finditer(text):
         month_num = MONTHS[m.group(1).lower()]
         day_num = int(m.group(2))
         explicit_year = int(m.group(3)) if m.group(3) else None
-
-        if explicit_year:
-            year = explicit_year
-        else:
-            year = pub_date.year
-            if pub_date.month >= 10 and month_num <= 8:
-                year = pub_date.year + 1
-
+        year = resolve_year(month_num, pub_date, today, explicit_year)
         try:
             dt = datetime.date(year, month_num, day_num)
         except ValueError:
             continue
-
         if not explicit_year and dt < today and (today - dt).days > 180:
             try:
                 dt = datetime.date(year + 1, month_num, day_num)
             except ValueError:
                 continue
-
         if dt >= today:
-            candidates.append(dt)
+            candidates.append((dt, dt.strftime("%b %d, %Y")))
 
-    return min(candidates) if candidates else None
+    if candidates:
+        return min(candidates, key=lambda pair: pair[0])
+
+    # 2. Fallback for clearly announced matchups missing an exact day
+    if has_announcement_cue:
+        month_only = re.search(
+            rf"\b(?:in\s+)?({month_names})\.?(?:\s+(\d{{4}}))?\b",
+            text,
+            re.IGNORECASE,
+        )
+        if month_only:
+            month_num = MONTHS[month_only.group(1).lower()]
+            explicit_year = int(month_only.group(2)) if month_only.group(2) else None
+            year = resolve_year(month_num, pub_date, today, explicit_year)
+            dt = datetime.date(year, month_num, 1)
+            if dt < today:
+                dt = today + datetime.timedelta(days=21)
+            return dt, "Date TBA"
+
+        year_only = re.search(r"\b(202[6-9]|203\d)\b", text)
+        if year_only:
+            year = int(year_only.group(1))
+            dt = max(today, datetime.date(year, 1, 1))
+            return dt, "Date TBA"
+
+        if re.search(r"\btba\b", text, re.IGNORECASE):
+            return today + datetime.timedelta(days=21), "Date TBA"
+
+    return None, None
 
 
 def clean_fighter_name(name: str, is_right: bool) -> str:
@@ -271,7 +338,7 @@ def extract_weight_class(text: str) -> str:
 def extract_venue(text: str) -> str:
     m = re.search(
         r"\b(?:at|from)\s+([A-Z][A-Za-z0-9'’.\-]*(?:\s+[A-Z][A-Za-z0-9'’.\-]*){0,4}"
-        r"\s+(?:Arena|Stadium|Center|Centre|Garden|Hall|Ballroom|Casino|Resort|Club|Pavilion))\b",
+        r"\s+(?:Arena|Stadium|Center|Centre|Garden|Hall|Ballroom|Casino|Resort|Club|Pavilion|Theater|Theatre))\b",
         text,
     )
     return m.group(1).strip() if m else "Confirmed Venue TBA"
@@ -279,7 +346,7 @@ def extract_venue(text: str) -> str:
 
 def classify_zone_and_country(text: str):
     low = text.lower()
-    if any(kw in low for kw in SFV_SOCAL_KEYWORDS):
+    if any(kw in low for kw in SFV_KEYWORDS):
         return "sfv", "818 / SOCAL"
     for label, pat in COUNTRY_PATTERNS:
         if re.search(pat, text, re.IGNORECASE):
@@ -352,7 +419,12 @@ def main():
 
             pub_date = parse_publish_date(entry)
             combined_text = f"{title} {summary}"
-            fight_date = extract_fight_date(combined_text, pub_date, today)
+            combined_low = combined_text.lower()
+            has_announcement_cue = any(kw in combined_low for kw in ANNOUNCEMENT_KEYWORDS)
+
+            fight_date, date_display = extract_fight_date(
+                combined_text, pub_date, today, has_announcement_cue
+            )
             if fight_date is None:
                 continue
 
@@ -369,6 +441,7 @@ def main():
                 "zone": zone,
                 "country": country,
                 "date": fight_iso,
+                "date_display": date_display,
                 "fight_time": "Check Broadcast Listings (PT / ET / GMT)",
                 "venue": extract_venue(combined_text),
                 "broadcast": extract_broadcast(combined_text),
@@ -398,7 +471,7 @@ def main():
         key = f"{matchup_hash(fa, fb)}|{fight['date']}"
         if key in merged:
             prev = merged[key]
-            for field in ("fight_time", "venue", "broadcast", "weight_class", "country", "zone", "summary"):
+            for field in ("fight_time", "venue", "broadcast", "weight_class", "country", "zone", "summary", "date_display"):
                 prev_val = prev.get(field)
                 if prev_val and prev_val not in ("TBA", "Confirmed Venue TBA", "Check Broadcast Listings (PT / ET / GMT)"):
                     if field == "broadcast" and fight[field] != "TBA":
