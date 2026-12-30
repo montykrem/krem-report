@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>THE KREM REPORT — Late Ringside Edition</title>
+
+  <!-- OpenGraph / Social Share Meta Tags -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="THE KREM REPORT — Late Ringside Edition" />
+  <meta property="og:description" content="Boxing is the greatest sport in the world. Upcoming global & 818 San Fernando Valley bouts." />
+  <meta property="og:site_name" content="THE KREM REPORT" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="THE KREM REPORT" />
+  <meta name="twitter:description" content="Boxing is the greatest sport in the world." />
+
+  <!-- iPhone PWA / Apple Home Screen Setup -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KREM Report" />
+  <meta name="theme-color" content="#121110" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" />
+  <link id="pwa-manifest" rel="manifest" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Oswald:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            charcoal: '#121110',
+            inkcard: '#1A1917',
+            newsprint: '#E8E2D5',
+            sepia: '#9C9488',
+            hairline: '#33302B',
+            boxingred: '#C83E3B',
+            royal: '#24478F',
+          },
+          fontFamily: {
+            headline: ['"Playfair Display"', 'Georgia', 'serif'],
+            tape: ['"Oswald"', 'sans-serif'],
+            body: ['"Lora"', 'Georgia', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --accent: #24478F;
+      --accent-dark: #162E5E;
+      --accent-soft: rgba(36, 71, 143, 0.18);
+      --accent-border: rgba(59, 106, 204, 0.55);
+      --sfv-btn: #C83E3B;
+      --sfv-btn-active: #7E1F1D;
+      --global-btn: #24478F;
+      --global-btn-active: #142A59;
+    }
+
+    body.theme-sfv {
+      --accent: #C83E3B;
+      --accent-dark: #7E1F1D;
+      --accent-soft: rgba(200, 62, 59, 0.18);
+      --accent-border: rgba(200, 62, 59, 0.55);
+    }
+
+    html, body {
+      background-color: #121110;
+      color: #E8E2D5;
+      font-family: 'Lora', Georgia, serif;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.04;
+      background-image: radial-gradient(#E8E2D5 0.55px, transparent 0.55px);
+      background-size: 4px 4px;
+    }
+
+    .double-rule-accent {
+      border-top: 2px solid var(--accent);
+      border-bottom: 1px solid var(--accent);
+      transition: border-color 0.25s ease;
+    }
+
+    .double-rule-muted {
+      border-top: 2px solid #33302B;
+      border-bottom: 1px solid #33302B;
+    }
+
+    .tape-table th,
+    .tape-table td {
+      border-bottom: 1px solid #33302B;
+    }
+
+    .edition-btn-sfv {
+      background-color: var(--sfv-btn);
+      color: #F4EFE6;
+      border: 1px solid #E06663;
+      transition: background-color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+    }
+    .edition-btn-sfv.is-active {
+      background-color: var(--sfv-btn-active);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55), 0 0 0 1px #C83E3B;
+    }
+
+    .edition-btn-global {
+      background-color: var(--global-btn);
+      color: #F4EFE6;
+      border: 1px solid #5B82D6;
+      transition: background-color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+    }
+    .edition-btn-global.is-active {
+      background-color: var(--global-btn-active);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55), 0 0 0 1px #3B6ACC;
+    }
+
+    .filter-tab.active {
+      background-color: var(--accent);
+      color: #F4EFE6;
+      border-color: var(--accent);
+    }
+
+    .bout-card {
+      transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .bout-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+    .bout-card.is-selected {
+      border-color: var(--accent);
+      background-color: #201E1B;
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .ics-btn {
+      font-family: 'Oswald', sans-serif;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      padding: 0.32rem 0.6rem;
+      border: 1px solid #4A453E;
+      background-color: #141311;
+      color: #E8E2D5;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+    .ics-btn:hover {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#C83E3B] selection:text-white">
+
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+    <!-- MASTHEAD -->
+    <header class="text-center mb-6">
+      <h1 class="font-headline font-black italic tracking-tight text-5xl sm:text-7xl text-newsprint leading-none">
+        THE KREM REPORT
+      </h1>
+
+      <div class="mt-3">
+        <a
+          href="https://www.instagram.com/coachkrem?lqvp=NTc4MTIwNjQ2YQ%3D%3D&utm_source=qr"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 font-tape uppercase tracking-[0.16em] text-sm sm:text-base text-[#E05A57] hover:text-white underline decoration-[#C83E3B] underline-offset-4 transition-colors"
+        >
+          Book a lesson with Coach Krem!
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <!-- SFV FIGHTS / GLOBAL Edition Toggle -->
+      <nav aria-label="Fight Edition Toggle" class="mt-4 flex items-center justify-center gap-3">
+        <button
+          id="btn-sfv"
+          type="button"
+          onclick="setEdition('sfv')"
+          class="edition-btn-sfv font-tape uppercase tracking-[0.18em] text-sm sm:text-base px-6 py-2.5 cursor-pointer"
+        >
+          SFV Fights
+        </button>
+        <button
+          id="btn-global"
+          type="button"
+          onclick="setEdition('global')"
+          class="edition-btn-global is-active font-tape uppercase tracking-[0.18em] text-sm sm:text-base px-6 py-2.5 cursor-pointer"
+        >
+          Global
+        </button>
+      </nav>
+
+      <!-- Edition Banner -->
+      <div
+        id="masthead-rule"
+        class="double-rule-accent mt-5 py-2.5 px-3 flex flex-col sm:flex-row items-center justify-between gap-1.5 text-xs font-tape uppercase tracking-[0.16em] text-sepia"
+      >
+        <span id="edition-date">TUESDAY, DECEMBER 29, 2026</span>
+        <span id="edition-label" class="text-newsprint font-semibold">LATE RINGSIDE EDITION • GLOBAL BOUTS</span>
+        <span id="last-wire-update">LAST WIRE UPDATE: SYNCING...</span>
+      </div>
+    </header>
+
+    <!-- FEATURED MAIN EVENT / TALE OF THE TAPE -->
+    <section id="featured-section" class="mb-10">
+      <div class="bg-inkcard border-2 border-hairline p-4 sm:p-7" style="border-color: var(--accent-border);">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-hairline">
+          <div class="flex items-center gap-2.5">
+            <span
+              id="featured-badge"
+              class="font-tape uppercase tracking-[0.16em] text-xs px-2.5 py-1 text-white font-semibold"
+              style="background-color: var(--accent);"
+            >
+              GLOBAL MAIN EVENT
+            </span>
+            <span id="featured-weight" class="font-tape uppercase tracking-[0.14em] text-xs text-sepia">
+              HEAVYWEIGHT
+            </span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="featured-region" class="font-tape uppercase tracking-[0.14em] text-xs text-sepia">
+              SAUDI ARABIA
+            </span>
+            <button id="featured-ics-btn" type="button" class="ics-btn cursor-pointer">
+              Remind Me (.ics)
+            </button>
+          </div>
+        </div>
+
+        <h2 id="featured-headline" class="font-headline font-bold italic text-2xl sm:text-4xl text-newsprint leading-tight mb-2">
+          Loading Featured Bout...
+        </h2>
+        <p id="featured-matchup" class="font-tape uppercase tracking-[0.18em] text-base sm:text-xl text-sepia mb-5">
+          FIGHTER A VS FIGHTER B
+        </p>
+
+        <!-- Tale of the Tape Grid -->
+        <div class="overflow-x-auto mb-5">
+          <table class="w-full tape-table border-collapse text-sm">
+            <thead>
+              <tr class="font-tape uppercase tracking-[0.14em] text-xs border-b-2 border-hairline">
+                <th class="py-2.5 px-2 text-left text-[#E05A57] w-[38%]">
+                  <div id="corner-a-name" class="text-sm sm:text-base font-bold text-newsprint">Fighter A</div>
+                  <div id="corner-a-nick" class="text-[11px] text-[#E05A57] italic font-body normal-case"></div>
+                </th>
+                <th class="py-2.5 px-2 text-center text-sepia w-[24%]">TALE OF THE TAPE</th>
+                <th class="py-2.5 px-2 text-right text-[#6B93E8] w-[38%]">
+                  <div id="corner-b-name" class="text-sm sm:text-base font-bold text-newsprint">Fighter B</div>
+                  <div id="corner-b-nick" class="text-[11px] text-[#6B93E8] italic font-body normal-case"></div>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="tape-rows" class="font-tape tracking-wide text-xs sm:text-sm"></tbody>
+          </table>
+        </div>
+
+        <!-- Clean 3-Row Logistics Box -->
+        <div class="bg-[#121110] border border-hairline divide-y divide-hairline text-sm">
+          <div class="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+            <span class="font-tape uppercase tracking-[0.15em] text-sepia min-w-[105px]">Fight time:</span>
+            <span id="meta-time" class="text-newsprint font-medium"></span>
+          </div>
+          <div class="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+            <span class="font-tape uppercase tracking-[0.15em] text-sepia min-w-[105px]">Network:</span>
+            <span id="meta-network" class="text-newsprint font-medium"></span>
+          </div>
+          <div class="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+            <span class="font-tape uppercase tracking-[0.15em] text-sepia min-w-[105px]">Date:</span>
+            <span id="meta-date" class="text-newsprint font-medium"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTIVE EDITION WIRE -->
+    <section id="wire-section" class="mb-12">
+      <div class="double-rule-accent py-3 px-1 mb-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <p id="wire-kicker" class="font-tape uppercase tracking-[0.18em] text-xs text-sepia">
+            GLOBAL WIRE • UK • USA • IRELAND • SAUDI ARABIA • JAPAN • BRAZIL • MEXICO
+          </p>
+          <h2 id="wire-title" class="font-headline font-bold text-2xl sm:text-3xl text-newsprint mt-0.5">
+            Upcoming Fight Schedule Wire
+          </h2>
+        </div>
+
+        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Fight Filters">
+          <button type="button" data-filter="all" onclick="setFilter('all')" class="filter-tab active font-tape uppercase tracking-[0.14em] text-xs px-3.5 py-2 border border-hairline text-sepia cursor-pointer">
+            All Bouts
+          </button>
+          <button type="button" data-filter="title" onclick="setFilter('title')" class="filter-tab font-tape uppercase tracking-[0.14em] text-xs px-3.5 py-2 border border-hairline text-sepia cursor-pointer">
+            Title Fights
+          </button>
+          <button type="button" data-filter="month" onclick="setFilter('month')" class="filter-tab font-tape uppercase tracking-[0.14em] text-xs px-3.5 py-2 border border-hairline text-sepia cursor-pointer">
+            This Month
+          </button>
+        </div>
+      </div>
+
+      <div id="wire-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- SPONSOR BANNER (data/sponsors.json) -->
+    <section id="sponsor-section" class="mb-10 hidden">
+      <div class="bg-inkcard border border-hairline px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div>
+          <span class="font-tape uppercase tracking-[0.16em] text-[11px] text-sepia block">Ringside Patron</span>
+          <a id="sponsor-link" href="#" target="_blank" rel="noopener noreferrer" class="font-headline font-bold text-lg text-newsprint hover:underline"></a>
+          <p id="sponsor-tagline" class="text-xs text-sepia mt-0.5"></p>
+        </div>
+        <span id="sponsor-badge" class="font-tape uppercase tracking-[0.14em] text-xs px-3 py-1 border border-hairline text-sepia"></span>
+      </div>
+    </section>
+
+    <!-- FOOTER (Clean — no X'd subtitle, exact replacement line) -->
+    <footer class="double-rule-muted pt-5 pb-8 text-center">
+      <p class="font-headline font-black italic text-2xl text-newsprint">THE KREM REPORT</p>
+      <div class="mt-2">
+        <a
+          href="https://www.instagram.com/coachkrem?lqvp=NTc4MTIwNjQ2YQ%3D%3D&utm_source=qr"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-tape uppercase tracking-[0.16em] text-xs text-[#E05A57] hover:text-white underline underline-offset-4"
+        >
+          Book a lesson with Coach Krem!
+        </a>
+      </div>
+      <p class="mt-3 text-sm text-sepia italic">
+        Boxing is the greatest sport in the world.
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    const FALLBACK_DATA = {
+  last_updated: "1976-01-01T20:00:00Z",
+  fights: [
+    {
+      fight_id: "glb-2099-01-01-balboa-creed",
+      zone: "global",
+      country: "USA",
+      date: "2099-01-01",
+      fight_time: "6:00 PM PT / 9:00 PM ET / 2:00 AM GMT",
+      venue: "Philadelphia Spectrum, Philadelphia, PA",
+      broadcast: "Closed-Circuit TV (Wire Backup Mode)",
+      weight_class: "Heavyweight",
+      is_title_fight: true,
+      priority: 100,
+      headline: "WIRE STANDBY: Million-to-One Shot as Southpaw Club Fighter Balboa Challenges Undisputed Champ Creed",
+      fighter_a: {
+        name: "Rocky Balboa",
+        nickname: "The Italian Stallion",
+        record: "44-20-1 (38 KOs)",
+        age: "30",
+        height: "5'10\"",
+        reach: "72\"",
+        stance: "Southpaw",
+        hometown: "Philadelphia, PA"
+      },
+      fighter_b: {
+        name: "Apollo Creed",
+        nickname: "The Master of Disaster",
+        record: "46-0-0 (46 KOs)",
+        age: "33",
+        height: "6'2\"",
+        reach: "76\"",
+        stance: "Orthodox",
+        hometown: "Los Angeles, CA"
+      }
+    },
+    {
+      fight_id: "sfv-2099-01-01-larusso-lawrence",
+      zone: "sfv",
+      country: "818 SFV",
+      date: "2099-01-01",
+      fight_time: "8:18 PM PT",
+      venue: "Reseda Armory, San Fernando Valley, CA",
+      broadcast: "KREM Ringside Local Feed",
+      weight_class: "Catchweight (168 lbs)",
+      is_title_fight: true,
+      priority: 95,
+      headline: "818 GRUDGE MATCH: Reseda's Own Johnny Lawrence Collides With West Valley Rival Daniel LaRusso",
+      fighter_a: {
+        name: "Johnny Lawrence",
+        nickname: "Cobra Kai",
+        record: "19-1-0 (14 KOs)",
+        age: "29",
+        height: "6'0\"",
+        reach: "73\"",
+        stance: "Orthodox",
+        hometown: "Encino, CA"
+      },
+      fighter_b: {
+        name: "Daniel LaRusso",
+        nickname: "The Reseda Kid",
+        record: "14-0-0 (8 KOs)",
+        age: "28",
+        height: "5'9\"",
+        reach: "70\"",
+        stance: "Southpaw",
+        hometown: "Reseda, CA"
+      }
+    }
+  ]
+};
+
+    let state = {
+      edition: "global",
+      filter: "all",
+      fights: FALLBACK_DATA.fights,
+      lastUpdated: FALLBACK_DATA.last_updated,
+      selectedFightId: null
+    };
+
+    function formatDisplayDate(isoDate) {
+      if (!isoDate) return "TBA";
+      const [y, m, d] = isoDate.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, (m || 1) - 1, d || 1));
+      return dt.toLocaleDateString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        timeZone: "UTC"
+      }).toUpperCase();
+    }
+
+    function formatWireTimestamp(isoStr) {
+      if (!isoStr) return "LAST WIRE UPDATE: BUILT-IN";
+      const dt = new Date(isoStr);
+      if (Number.isNaN(dt.getTime())) return "LAST WIRE UPDATE: BUILT-IN";
+      return "LAST WIRE UPDATE: " + dt.toLocaleString("en-US", {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        timeZoneName: "short"
+      }).toUpperCase();
+    }
+
+    function pickFeaturedBout(list) {
+      if (!list.length) return null;
+      return [...list].sort((a, b) => {
+        const titleDiff = (b.is_title_fight ? 1 : 0) - (a.is_title_fight ? 1 : 0);
+        if (titleDiff !== 0) return titleDiff;
+        const prioDiff = (b.priority || 0) - (a.priority || 0);
+        if (prioDiff !== 0) return prioDiff;
+        return String(a.date).localeCompare(String(b.date));
+      })[0];
+    }
+
+    function downloadICS(fight) {
+      const cleanDate = (fight.date || "20270201").replace(/-/g, "");
+      const startDT = `${cleanDate}T200000Z`;
+      const endDT = `${cleanDate}T230000Z`;
+      const title = `${fight.fighter_a?.name || "TBD"} vs ${fight.fighter_b?.name || "TBD"}`;
+      const desc = [
+        `Weight Class: ${fight.weight_class || "Boxing"}`,
+        `Fight time: ${fight.fight_time || "TBA"}`,
+        `Network: ${fight.broadcast || "TBA"}`,
+        `Venue: ${fight.venue || "TBA"}`
+      ].join("\\n");
+
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//THE KREM REPORT//Boxing Wire//EN",
+        "BEGIN:VEVENT",
+        `UID:${fight.fight_id || cleanDate}@kremreport`,
+        `DTSTAMP:${startDT}`,
+        `DTSTART:${startDT}`,
+        `DTEND:${endDT}`,
+        `SUMMARY:${title}`,
+        `LOCATION:${fight.venue || ""}`,
+        `DESCRIPTION:${desc}`,
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${fight.fight_id || "krem-bout"}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function setEdition(edition) {
+      state.edition = edition === "sfv" ? "sfv" : "global";
+      state.selectedFightId = null;
+
+      document.body.classList.toggle("theme-sfv", state.edition === "sfv");
+      document.getElementById("btn-sfv").classList.toggle("is-active", state.edition === "sfv");
+      document.getElementById("btn-global").classList.toggle("is-active", state.edition === "global");
+
+      const isSFV = state.edition === "sfv";
+      document.getElementById("edition-label").textContent = isSFV
+        ? "LATE RINGSIDE EDITION • 818 SFV BOUTS"
+        : "LATE RINGSIDE EDITION • GLOBAL BOUTS";
+      document.getElementById("wire-kicker").textContent = isSFV
+        ? "818 SAN FERNANDO VALLEY • VAN NUYS • RESEDA • BURBANK • NORTH HOLLYWOOD • WOODLAND HILLS"
+        : "GLOBAL WIRE • UK • USA • IRELAND • SAUDI ARABIA • JAPAN • BRAZIL • MEXICO";
+      document.getElementById("wire-title").textContent = isSFV
+        ? "SFV Upcoming Fight Schedule Wire"
+        : "Global Upcoming Fight Schedule Wire";
+
+      renderAll();
+    }
+
+    function setFilter(filter) {
+      state.filter = filter;
+      document.querySelectorAll(".filter-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.filter === filter);
+      });
+      renderWire();
+    }
+
+    function selectBout(fightId) {
+      state.selectedFightId = fightId;
+      renderFeatured();
+      renderWire();
+      document.getElementById("featured-section").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function getEditionFights() {
+      return state.fights
+        .filter(f => (f.zone || "global") === state.edition)
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    }
+
+    function renderFeatured() {
+      const editionFights = getEditionFights();
+      const fight = editionFights.find(f => f.fight_id === state.selectedFightId) || pickFeaturedBout(editionFights);
+      if (!fight) return;
+
+      const isSFV = state.edition === "sfv";
+      document.getElementById("featured-badge").textContent = isSFV ? "818 SFV MAIN EVENT" : "GLOBAL MAIN EVENT";
+      document.getElementById("featured-weight").textContent = (fight.weight_class || "BOUT").toUpperCase();
+      document.getElementById("featured-region").textContent = (fight.country || (isSFV ? "818 SFV" : "GLOBAL")).toUpperCase();
+      document.getElementById("featured-headline").textContent = fight.headline || "Confirmed Upcoming Bout";
+
+      const a = fight.fighter_a || {};
+      const b = fight.fighter_b || {};
+      document.getElementById("featured-matchup").textContent = `${a.name || "TBD"} VS ${b.name || "TBD"}`;
+      document.getElementById("corner-a-name").textContent = a.name || "TBD";
+      document.getElementById("corner-a-nick").textContent = a.nickname ? `"${a.nickname}"` : "";
+      document.getElementById("corner-b-name").textContent = b.name || "TBD";
+      document.getElementById("corner-b-nick").textContent = b.nickname ? `"${b.nickname}"` : "";
+
+      const statDefs = [
+        ["RECORD", a.record, b.record],
+        ["AGE", a.age, b.age],
+        ["HEIGHT", a.height, b.height],
+        ["REACH", a.reach, b.reach],
+        ["STANCE", a.stance, b.stance],
+        ["HOMETOWN", a.hometown, b.hometown]
+      ];
+
+      const tbody = document.getElementById("tape-rows");
+      tbody.innerHTML = statDefs
+        .filter(([, valA, valB]) => (valA && String(valA).trim()) || (valB && String(valB).trim()))
+        .map(([label, valA, valB]) => `
+          <tr>
+            <td class="py-2.5 px-2 text-left text-newsprint">${valA || "—"}</td>
+            <td class="py-2.5 px-2 text-center text-sepia text-xs tracking-[0.14em]">${label}</td>
+            <td class="py-2.5 px-2 text-right text-newsprint">${valB || "—"}</td>
+          </tr>
+        `).join("");
+
+      document.getElementById("meta-time").textContent = fight.fight_time || "TBA";
+      document.getElementById("meta-network").textContent = fight.broadcast || "TBA";
+      document.getElementById("meta-date").textContent = `${formatDisplayDate(fight.date)} — ${fight.venue || "Venue TBA"}`;
+
+      const icsBtn = document.getElementById("featured-ics-btn");
+      icsBtn.onclick = () => downloadICS(fight);
+    }
+
+    function renderWire() {
+      const editionFights = getEditionFights();
+      const featured = editionFights.find(f => f.fight_id === state.selectedFightId) || pickFeaturedBout(editionFights);
+      const nowPrefix = "2026-12";
+
+      const filtered = editionFights.filter(f => {
+        if (state.filter === "title") return Boolean(f.is_title_fight);
+        if (state.filter === "month") return String(f.date || "").startsWith(nowPrefix) || String(f.date || "").startsWith("2027-01");
+        return true;
+      });
+
+      const grid = document.getElementById("wire-grid");
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full bg-inkcard border border-hairline p-6 text-center text-sepia">No bouts match this filter in the current edition.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(fight => {
+        const a = fight.fighter_a || {};
+        const b = fight.fighter_b || {};
+        const isSelected = featured && fight.fight_id === featured.fight_id;
+        return `
+          <article
+            onclick="selectBout('${fight.fight_id}')"
+            class="bout-card ${isSelected ? "is-selected" : ""} bg-inkcard border border-hairline p-5 cursor-pointer flex flex-col justify-between gap-4"
+          >
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-tape uppercase tracking-[0.12em] text-[11px] px-2 py-0.5 border border-hairline text-newsprint">
+                    ${fight.weight_class || "BOUT"}
+                  </span>
+                  <span class="font-tape uppercase tracking-[0.12em] text-[11px] px-2 py-0.5 border border-hairline text-sepia">
+                    ${fight.country || "GLOBAL"}
+                  </span>
+                </div>
+                ${fight.is_title_fight
+                  ? `<span class="font-tape uppercase tracking-[0.12em] text-[11px] px-2 py-0.5 text-white font-semibold" style="background-color: var(--accent);">TITLE FIGHT</span>`
+                  : ""}
+              </div>
+
+              <div class="font-tape uppercase tracking-[0.14em] text-xs text-[#E05A57] mb-1">
+                ${formatDisplayDate(fight.date)}
+              </div>
+
+              <h3 class="font-headline font-bold italic text-xl text-newsprint leading-snug mb-3">
+                ${fight.headline || "Upcoming Bout"}
+              </h3>
+
+              <div class="bg-[#121110] border border-hairline py-2 px-3 text-center font-tape uppercase tracking-[0.15em] text-sm text-newsprint">
+                ${a.name || "TBD"} <span class="text-sepia mx-1.5">VS</span> ${b.name || "TBD"}
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-hairline flex items-center justify-between gap-2">
+              <span class="text-xs text-sepia truncate">${fight.venue || "Venue TBA"}</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); downloadICSById('${fight.fight_id}')"
+                  class="ics-btn cursor-pointer"
+                >
+                  Remind Me (.ics)
+                </button>
+                <span class="font-tape uppercase tracking-[0.12em] text-xs text-newsprint">READ TAPE →</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function downloadICSById(id) {
+      const fight = state.fights.find(f => f.fight_id === id);
+      if (fight) downloadICS(fight);
+    }
+
+    function renderAll() {
+      document.getElementById("last-wire-update").textContent = formatWireTimestamp(state.lastUpdated);
+      renderFeatured();
+      renderWire();
+    }
+
+    async function loadRemoteData() {
+      try {
+        const res = await fetch("data/fights.json", { cache: "no-store" });
+        if (res.ok) {
+          const json = await res.json();
+          if (Array.isArray(json.fights) && json.fights.length > 0) {
+            state.fights = json.fights;
+            state.lastUpdated = json.last_updated || state.lastUpdated;
+            renderAll();
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const sRes = await fetch("data/sponsors.json", { cache: "no-store" });
+        if (sRes.ok) {
+          const s = await sRes.json();
+          if (s && s.name) {
+            const sec = document.getElementById("sponsor-section");
+            sec.classList.remove("hidden");
+            const link = document.getElementById("sponsor-link");
+            link.textContent = s.name;
+            link.href = s.url || "#";
+            document.getElementById("sponsor-tagline").textContent = s.tagline || "";
+            document.getElementById("sponsor-badge").textContent = s.badge || "SPONSOR";
+          }
+        }
+      } catch (_) {}
+    }
+
+    // Inline PWA Icon + Manifest + Service Worker Registration
+    (function setupPWA() {
+      const canvas = document.createElement("canvas");
+      canvas.width = 180;
+      canvas.height = 180;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#121110";
+      ctx.fillRect(0, 0, 180, 180);
+      ctx.strokeStyle = "#C83E3B";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(10, 10, 160, 160);
+      ctx.fillStyle = "#E8E2D5";
+      ctx.font = "italic 900 42px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("KREM", 90, 92);
+      const iconUrl = canvas.toDataURL("image/png");
+      document.getElementById("apple-touch-icon").href = iconUrl;
+
+      const manifest = {
+        name: "THE KREM REPORT",
+        short_name: "KREM Report",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#121110",
+        theme_color: "#121110",
+        icons: [{ src: iconUrl, sizes: "180x180", type: "image/png" }]
+      };
+      const mBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      document.getElementById("pwa-manifest").href = URL.createObjectURL(mBlob);
+
+      if ("serviceWorker" in navigator) {
+        const swCode = `
+          const CACHE = "krem-report-v1";
+          self.addEventListener("install", e => {
+            e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./"])));
+            self.skipWaiting();
+          });
+          self.addEventListener("fetch", e => {
+            if (e.request.method !== "GET") return;
+            e.respondWith(
+              fetch(e.request).then(res => {
+                const copy = res.clone();
+                caches.open(CACHE).then(c => c.put(e.request, copy));
+                return res;
+              }).catch(() => caches.match(e.request))
+            );
+          });
+        `;
+        const swUrl = URL.createObjectURL(new Blob([swCode], { type: "application/javascript" }));
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      }
+    })();
+
+    renderAll();
+    loadRemoteData();
+  </script>
+</body>
+</html>
