@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-30T16:41:32.198240+00:00",
+  "last_updated": "2026-12-31T00:43:18.145614+00:00",
   "fights": [
     {
       "fight_id": "global-2026-12-31-7baec53bce99",
@@ -332,6 +332,20 @@
       "weight_class": "Amateur",
       "is_title_fight": false,
       "headline": "Southern Region Californian Golden Gloves",
+      "summary": "Hosted by CALIFORNIA GOLDEN GLOVES"
+    },
+    {
+      "fight_id": "sfv-am-2027-04-10-eca5e301eb60",
+      "kind": "event",
+      "zone": "sfv",
+      "country": "SOCAL",
+      "date": "2027-04-10",
+      "venue": "Pasadena, CA",
+      "fight_time": "TBA",
+      "broadcast": "In person",
+      "weight_class": "Amateur",
+      "is_title_fight": false,
+      "headline": "California State Championships",
       "summary": "Hosted by CALIFORNIA GOLDEN GLOVES"
     },
     {
