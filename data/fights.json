@@ -1,50 +1,6 @@
 {
-  "last_updated": "2026-12-31T16:42:59.613798+00:00",
+  "last_updated": "2027-01-01T00:48:23.118268+00:00",
   "fights": [
-    {
-      "fight_id": "global-2026-12-31-7baec53bce99",
-      "zone": "global",
-      "country": "GLOBAL",
-      "date": "2026-12-31",
-      "date_display": "Dec 31, 2026",
-      "fight_time": "9:00 PM PT / 12:00 AM ET (Fri) / 5:00 AM UK (Fri) (1 source)",
-      "venue": "EBARA WAVE Arena Ota",
-      "broadcast": "TBA",
-      "weight_class": "Boxing",
-      "is_title_fight": false,
-      "priority": 70,
-      "headline": "Kazuto Ioka vs Reymart Gaballo",
-      "fighter_a": {
-        "name": "Kazuto Ioka",
-        "nickname": "",
-        "record": "32-6-1 (17 KOs)",
-        "age": "37",
-        "height": "5 ft 4+1/2 in",
-        "reach": "64+1/2 in",
-        "stance": "",
-        "hometown": "",
-        "weight": "Mini flyweight / Light flyweight / Flyweight / Super flyweight / Bantamweight",
-        "wins": "32",
-        "losses": "6",
-        "draws": "1",
-        "kos": "17"
-      },
-      "fighter_b": {
-        "name": "Reymart Gaballo",
-        "nickname": "Assassin",
-        "record": "32-2-0 (27 KOs)",
-        "age": "30",
-        "height": "5 ft 6 in",
-        "reach": "68 in",
-        "stance": "",
-        "hometown": "",
-        "weight": "Bantamweight / Super-bantamweight",
-        "wins": "32",
-        "losses": "2",
-        "draws": "0",
-        "kos": "27"
-      }
-    },
     {
       "fight_id": "sfv-am-2027-01-15-7479a1c80a30",
       "kind": "event",
