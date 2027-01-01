@@ -1,20 +1,6 @@
 {
-  "last_updated": "2027-01-01T00:48:23.118268+00:00",
+  "last_updated": "2027-01-01T08:47:44.455188+00:00",
   "fights": [
-    {
-      "fight_id": "sfv-am-2027-01-15-7479a1c80a30",
-      "kind": "event",
-      "zone": "sfv",
-      "country": "SOCAL",
-      "date": "2027-01-15",
-      "venue": "Carson, CA",
-      "fight_time": "TBA",
-      "broadcast": "In person",
-      "weight_class": "Amateur",
-      "is_title_fight": false,
-      "headline": "REGION VIII CHAMPIONSHIP",
-      "summary": "Hosted by SPORTSCENE WORLD CLASS BOXING"
-    },
     {
       "fight_id": "sfv-5520",
       "kind": "event",
@@ -275,48 +261,6 @@
         "draws": "0",
         "kos": "10"
       }
-    },
-    {
-      "fight_id": "sfv-am-2027-03-11-937e91edd83d",
-      "kind": "event",
-      "zone": "sfv",
-      "country": "SOCAL",
-      "date": "2027-03-11",
-      "venue": "Pasadena, CA",
-      "fight_time": "TBA",
-      "broadcast": "In person",
-      "weight_class": "Amateur",
-      "is_title_fight": false,
-      "headline": "Southern Region Californian Golden Gloves",
-      "summary": "Hosted by CALIFORNIA GOLDEN GLOVES"
-    },
-    {
-      "fight_id": "sfv-am-2027-04-10-eca5e301eb60",
-      "kind": "event",
-      "zone": "sfv",
-      "country": "SOCAL",
-      "date": "2027-04-10",
-      "venue": "Pasadena, CA",
-      "fight_time": "TBA",
-      "broadcast": "In person",
-      "weight_class": "Amateur",
-      "is_title_fight": false,
-      "headline": "California State Championships",
-      "summary": "Hosted by CALIFORNIA GOLDEN GLOVES"
-    },
-    {
-      "fight_id": "sfv-am-2027-08-20-41fe75fb8e0d",
-      "kind": "event",
-      "zone": "sfv",
-      "country": "SOCAL",
-      "date": "2027-08-20",
-      "venue": "Pasadena, CA",
-      "fight_time": "3:00 PM PT",
-      "broadcast": "In person",
-      "weight_class": "Amateur",
-      "is_title_fight": false,
-      "headline": "Pasadena Centennial Square Boxing Show",
-      "summary": "Hosted by PASADENA BOXING CLUB"
     }
   ]
 }
