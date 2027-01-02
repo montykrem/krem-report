@@ -665,7 +665,7 @@ DATE_LINE = re.compile(r"^(\d{1,2}/\d{1,2}/\d{4}).*\(([^()]+),\s*CA\)\s*$", re.I
 
 def scrape_amateur(today):
     if not allowed(USAB_URL.format(1)):
-        print("[SKIP] robots.txt does not allow the USA Boxing list")
+        print("[SKIP] USA Boxing list skipped: robots.txt blocked, missing or unreadable")
         return []
     events = {}
     for page in range(1, 13):
@@ -701,7 +701,9 @@ def scrape_amateur(today):
                 "broadcast": "In person", "weight_class": "Amateur", "is_title_fight": False,
                 "headline": name, "summary": host,
             }
-    print(f"[INFO] USA Boxing local events: {len(events)}")
+    print(f"[INFO] USA Boxing local events found: {len(events)}")
+    if not events:
+        print("[WARN] USA Boxing returned no local events; check the page or robots.txt")
     return list(events.values())
 
 
@@ -793,8 +795,10 @@ def main():
     except Exception as exc:
         print(f"[WARN] USA Boxing list failed: {exc}")
         amateur = []
-    earlier = [f for f in previous if f.get("weight_class") == "Amateur" and f.get("date", "") >= today.isoformat()]
-    amateur = list({f["fight_id"]: f for f in [*earlier, *amateur]}.values())  # keep what we already had
+    # keep every local listing already saved until its date passes; fresh scrapes update them
+    earlier = [f for f in previous if f.get("zone") == "sfv" and f.get("date", "") >= today.isoformat()]
+    amateur = list({f["fight_id"]: f for f in [*earlier, *amateur]}.values())
+    print(f"[INFO] Local listings kept: {len(amateur)}")
 
     def upcoming(f):
         return f.get("date", "") >= today.isoformat()
