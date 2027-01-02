@@ -1,6 +1,19 @@
 {
-  "last_updated": "2027-01-02T01:38:52.662577+00:00",
+  "last_updated": "2027-01-02T01:47:41.425663+00:00",
   "fights": [
+    {
+      "fight_id": "sfv-5520",
+      "kind": "event",
+      "zone": "sfv",
+      "country": "GREATER LA",
+      "date": "2027-01-23",
+      "fight_time": "TBA",
+      "venue": "THUNDER STUDIOS 20434 S Santa Fe Ave Long Beach, CA",
+      "broadcast": "TBA",
+      "weight_class": "Local card",
+      "is_title_fight": false,
+      "headline": "Jeff Davis Promotions boxing"
+    },
     {
       "fight_id": "sfv-5520",
       "kind": "event",
