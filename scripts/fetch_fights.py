@@ -465,7 +465,7 @@ def lookup(name, today):
         return _cache[name]
     result = None
     for title in (name, f"{name} (boxer)"):
-        query = urllib.parse.urlencode({"action": "parse", "page": title, "prop": "wikitext",
+        query = urllib.parse.urlencode({"action": "parse", "page": title, "prop": "wikitext", "maxlag": 5,
                                         "redirects": 1, "format": "json", "formatversion": 2})
         req = urllib.request.Request(f"{WIKI_API}?{query}", headers={
             "User-Agent": "KremReport/1.0 (https://github.com/montykrem/krem-report)"})
@@ -773,7 +773,7 @@ def apply_overrides(fights):
 
 
 def main():
-    today = datetime.date.today()
+    today = datetime.datetime.now(ZoneInfo("America/Los_Angeles")).date()
     previous = load_existing_fights()
     articles = []
     bouts, feeds_ok = scrape_bouts(today, articles)
@@ -796,7 +796,7 @@ def main():
 
     # keep earlier verified bouts that have aged out of the feeds
     merged = {f["fight_id"]: f for f in previous
-              if upcoming(f) and f.get("zone") == "global" and "wins" in f.get("fighter_a", {}) and not any("{{" in str(v) for c in ("fighter_a", "fighter_b") for v in f[c].values())}
+              if upcoming(f) and f.get("zone") == "global" and not any("{{" in str(v) for c in ("fighter_a", "fighter_b") for v in f[c].values())}
     for f in bouts:  # keep a time or network found on an earlier run
         old = merged.get(f["fight_id"], {})
         for field in ("fight_time", "broadcast", "venue"):
