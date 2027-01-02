@@ -103,6 +103,7 @@ SFV_KEYWORDS = SFV_GYMS + (
     "los angeles",
     "inglewood",
     "kia forum",
+    "golden gloves",
     "crypto.com arena",
     "commerce",
     "commerce casino",
@@ -668,7 +669,11 @@ def scrape_amateur(today):
         return []
     events = {}
     for page in range(1, 13):
-        lines = page_lines(fetch_feed_bytes(USAB_URL.format(page)).decode("utf-8", "ignore"))
+        try:
+            lines = page_lines(fetch_feed_bytes(USAB_URL.format(page)).decode("utf-8", "ignore"))
+        except Exception as exc:
+            print(f"[WARN] USA Boxing page {page} failed: {exc}")
+            continue
         joined = []
         for text in lines:
             if joined and re.match(r"\([^()]+,\s*[A-Z]{2}\)$", text, re.I) and re.match(r"\d{1,2}/\d{1,2}/\d{4}", joined[-1]):
@@ -788,8 +793,8 @@ def main():
     except Exception as exc:
         print(f"[WARN] USA Boxing list failed: {exc}")
         amateur = []
-    if not amateur:  # keep last good list
-        amateur = [f for f in previous if f.get("weight_class") == "Amateur" and f.get("date", "") >= today.isoformat()]
+    earlier = [f for f in previous if f.get("weight_class") == "Amateur" and f.get("date", "") >= today.isoformat()]
+    amateur = list({f["fight_id"]: f for f in [*earlier, *amateur]}.values())  # keep what we already had
 
     def upcoming(f):
         return f.get("date", "") >= today.isoformat()
